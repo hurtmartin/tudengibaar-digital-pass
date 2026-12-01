@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app.js'
-import { openDb } from '../src/db.js'
-import { MAX_DESCRIPTION } from '../src/validate.js'
+import { openDb } from '../src/db/db.js'
+import { MAX_DESCRIPTION } from '../src/http/validate.js'
 
 const PASSWORD = 'Test1234Test1234'
 const HASH = createHash('sha256').update(PASSWORD).digest('hex')
@@ -131,6 +131,39 @@ describe('contenders', () => {
     expect(await req('DELETE', '/contenders/7')).toMatchObject({ status: 404, body: { error: 'not_found' } })
     expect(await req('DELETE', '/contenders/8')).toMatchObject({ status: 409, body: { error: 'has_votes' } })
   })
+
+  it('deletes a contender together with its votes when asked to, leaving other votes alone', async () => {
+    const req = await loggedIn()
+    db.addContender(7, 'a')
+    db.addContender(8, 'b')
+    db.setContestState('closed', 'open')
+    db.castVote('voter-1', 8, 'ip')
+    db.castVote('voter-2', 8, 'ip')
+    db.castVote('voter-3', 7, 'ip')
+    expect((await req('DELETE', '/contenders/8?withVotes=1')).status).toBe(204)
+    expect(db.listContenders().map((c) => c.number)).toEqual([7])
+    expect(db.getVote('voter-1')).toBe(null)
+    expect(db.getVote('voter-3')).toBe(7)
+    expect(await req('DELETE', '/contenders/8?withVotes=1')).toMatchObject({ status: 404, body: { error: 'not_found' } })
+  })
+
+  it('edits a description, keeping the votes; 400 for a bad description, 404 when missing', async () => {
+    const req = await loggedIn()
+    db.addContender(7, 'vana')
+    db.setContestState('closed', 'open')
+    db.castVote('voter-1', 7, 'ip')
+    expect(await req('PATCH', '/contenders/7', { description: ' uus kirjeldus ' })).toMatchObject({
+      status: 200,
+      body: { number: 7, description: 'uus kirjeldus' },
+    })
+    expect(db.listContenders()).toEqual([{ number: 7, description: 'uus kirjeldus' }])
+    expect(db.getVote('voter-1')).toBe(7)
+    expect(await req('PATCH', '/contenders/7', { description: '' })).toMatchObject({
+      status: 400,
+      body: { error: 'invalid_description' },
+    })
+    expect(await req('PATCH', '/contenders/9', { description: 'x' })).toMatchObject({ status: 404, body: { error: 'not_found' } })
+  })
 })
 
 describe('contest state', () => {
@@ -148,6 +181,25 @@ describe('contest state', () => {
   })
 })
 
+describe('events', () => {
+  it('ends and reopens bingo and Longeropong, and lists them in the results', async () => {
+    const req = await loggedIn()
+    expect(await req('PUT', '/events/bingo', { ended: true })).toMatchObject({ status: 200, body: { endedEvents: ['bingo'] } })
+    expect((await req('GET', '/results')).body.endedEvents).toEqual(['bingo'])
+    expect(await req('PUT', '/events/bingo', { ended: false })).toMatchObject({ status: 200, body: { endedEvents: [] } })
+  })
+
+  it('rejects other events and a missing flag', async () => {
+    const req = await loggedIn()
+    expect(await req('PUT', '/events/contest', { ended: true })).toMatchObject({ status: 400, body: { error: 'invalid_event' } })
+    expect(await req('PUT', '/events/bingo', {})).toMatchObject({ status: 400, body: { error: 'invalid_event' } })
+  })
+
+  it('needs a login', async () => {
+    expect((await client()('PUT', '/events/bingo', { ended: true })).status).toBe(401)
+  })
+})
+
 describe('results', () => {
   it('includes zero-vote contenders, sorted by votes desc then number asc, with a total', async () => {
     const req = await loggedIn()
@@ -160,11 +212,15 @@ describe('results', () => {
       state: 'open',
       totalVotes: 3,
       rows: [
-        { number: 9, description: 'c9', votes: 2 },
-        { number: 5, description: 'c5', votes: 1 },
-        { number: 2, description: 'c2', votes: 0 },
+        { number: 9, description: 'c9', votes: 2, place: 1 },
+        { number: 5, description: 'c5', votes: 1, place: 2 },
+        { number: 2, description: 'c2', votes: 0, place: null },
       ],
+      ties: [],
+      tiebreak: [],
+      unresolved: false,
       bursts: [],
+      endedEvents: [],
     })
   })
 })
@@ -198,8 +254,8 @@ describe('suspicious bursts', () => {
     expect(after.bursts).toEqual([])
     // The human on the same IP and the voter elsewhere keep their votes
     expect(after.rows).toEqual([
-      { number: 7, description: 'tulnukas', votes: 1 },
-      { number: 8, description: 'robot', votes: 1 },
+      { number: 7, description: 'tulnukas', votes: 1, place: 1 },
+      { number: 8, description: 'robot', votes: 1, place: 1 },
     ])
   })
 
@@ -212,5 +268,93 @@ describe('suspicious bursts', () => {
 
   it('requires admin', async () => {
     expect((await client()('POST', '/bursts/delete', { ip: '1.1.1.1', number: 7, from: 0, to: 1 })).status).toBe(401)
+  })
+})
+
+describe('publishing and tie-breaks', () => {
+  // #1 leads; #4 and #9 tie for 2nd (spans 2–3); #5 is 4th; #6 has no votes
+  function tiedAndLocked() {
+    for (const n of [1, 4, 5, 6, 9]) db.addContender(n, `c${n}`)
+    db.setContestState('closed', 'open')
+    const votes = { 1: 3, 4: 2, 9: 2, 5: 1 }
+    let voter = 0
+    for (const [n, count] of Object.entries(votes)) {
+      for (let i = 0; i < count; i++) db.castVote(`v${++voter}`, Number(n), 'ip')
+    }
+    db.setContestState('open', 'locked')
+  }
+  const placeOf = (rows) => rows.map((r) => [r.number, r.place])
+
+  it('publishes from locked and unpublishes back; never published → open', async () => {
+    const req = await loggedIn()
+    tiedAndLocked()
+    expect(await req('PUT', '/contest-state', { state: 'published' })).toMatchObject({ status: 200, body: { state: 'published' } })
+    expect((await req('PUT', '/contest-state', { state: 'open' })).status).toBe(409)
+    expect(await req('PUT', '/contest-state', { state: 'locked' })).toMatchObject({ status: 200, body: { state: 'locked' } })
+  })
+
+  it('reports tie groups, places and an unresolved podium tie', async () => {
+    const req = await loggedIn()
+    tiedAndLocked()
+    const body = (await req('GET', '/results')).body
+    expect(body.ties).toEqual([[4, 9]])
+    expect(body.unresolved).toBe(true)
+    expect(placeOf(body.rows)).toEqual([[1, 1], [4, 2], [9, 2], [5, 4], [6, null]])
+  })
+
+  it('applies a tie-break to the places', async () => {
+    const req = await loggedIn()
+    tiedAndLocked()
+    expect((await req('PUT', '/tiebreak', { order: [9] })).status).toBe(204)
+    const body = (await req('GET', '/results')).body
+    expect(body.tiebreak).toEqual([{ number: 9, position: 1 }])
+    expect(body.unresolved).toBe(false)
+    expect(placeOf(body.rows)).toEqual([[1, 1], [9, 2], [4, 3], [5, 4], [6, null]])
+  })
+
+  it('replaces a group order and clears all', async () => {
+    const req = await loggedIn()
+    tiedAndLocked()
+    await req('PUT', '/tiebreak', { order: [9, 4] })
+    await req('PUT', '/tiebreak', { order: [4] })
+    expect((await req('GET', '/results')).body.tiebreak).toEqual([{ number: 4, position: 1 }])
+    expect((await req('DELETE', '/tiebreak')).status).toBe(204)
+    expect((await req('GET', '/results')).body.tiebreak).toEqual([])
+  })
+
+  it('rejects numbers that are not one current tie group', async () => {
+    const req = await loggedIn()
+    tiedAndLocked()
+    for (const order of [[1], [5], [4, 1], [6]]) {
+      expect(await req('PUT', '/tiebreak', { order })).toMatchObject({ status: 400, body: { error: 'not_tied' } })
+    }
+  })
+
+  it('rejects a malformed order', async () => {
+    const req = await loggedIn()
+    tiedAndLocked()
+    for (const body of [{}, { order: [] }, { order: [9, 9] }, { order: ['x'] }, { order: 9 }]) {
+      expect(await req('PUT', '/tiebreak', body)).toMatchObject({ status: 400, body: { error: 'invalid_order' } })
+    }
+  })
+
+  it('refuses tie-breaks while votes can still change', async () => {
+    const req = await loggedIn()
+    tiedAndLocked()
+    db.setContestState('locked', 'open')
+    expect(await req('PUT', '/tiebreak', { order: [9] })).toMatchObject({ status: 409, body: { error: 'votes_not_final' } })
+    expect(await req('DELETE', '/tiebreak')).toMatchObject({ status: 409, body: { error: 'votes_not_final' } })
+  })
+
+  it('allows tie-breaks while published', async () => {
+    const req = await loggedIn()
+    tiedAndLocked()
+    db.setContestState('locked', 'published')
+    expect((await req('PUT', '/tiebreak', { order: [4] })).status).toBe(204)
+  })
+
+  it('requires admin', async () => {
+    expect((await client()('PUT', '/tiebreak', { order: [1] })).status).toBe(401)
+    expect((await client()('DELETE', '/tiebreak')).status).toBe(401)
   })
 })

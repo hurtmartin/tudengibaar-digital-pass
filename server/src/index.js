@@ -3,7 +3,7 @@ import { existsSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createApp } from './app.js'
-import { openDb } from './db.js'
+import { openDb } from './db/db.js'
 
 // All host specifics come from env (cPanel → Setup Node.js App → Environment variables)
 const env = process.env
@@ -20,7 +20,7 @@ if (isProd && !env.DB_PATH) {
   process.exit(1)
 }
 
-const dbPath = env.DB_PATH ?? 'tudengibaar.db'
+const dbPath = env.DB_PATH ?? 'data/tudengibaar.db'
 mkdirSync(dirname(dbPath), { recursive: true })
 const db = openDb(dbPath)
 

@@ -1,5 +1,5 @@
-// v3 digital pass: one object { lang, bingo, chase, contest }; each hook owns one field.
-// `contest` is only a cache of the server's { state, myVote } so home can draw the right button before it answers.
+// v3 digital pass: one object { lang, bingo, chase, contest, player }; each hook owns one field.
+// `contest` is only a cache of the server's { state, myVote, publishedAt } so home can draw the right button before it answers.
 const PASS_KEY = 'tudengibaar-pass:v3'
 
 function readPass() {

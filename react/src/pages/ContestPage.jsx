@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { useOutletContext } from 'react-router'
 import InfoTip, { InfoList } from '../components/InfoTip.jsx'
+import ContestResults from '../components/contest/ContestResults.jsx'
 import { CONTEST_PAGE_SIZE, VOTE_SPARK_COLORS } from '../constants.js'
 import { EVENTS } from '../data/events.js'
 import { useContest } from '../hooks/useContest.js'
@@ -9,7 +10,7 @@ const OPENS_AT = EVENTS.contest.time.split('–')[0]
 
 export default function ContestPage() {
   const { t } = useOutletContext()
-  const { state, contenders, myVote, loading, error, busy, vote, retry } = useContest()
+  const { state, contenders, myVote, results, loading, error, busy, vote, retry } = useContest()
   // Only a vote cast just now gets the celebration, not one loaded on page open
   const [justVoted, setJustVoted] = useState(false)
   // Changing reopens the form but keeps the current vote until a new one is confirmed
@@ -44,13 +45,23 @@ export default function ContestPage() {
         </p>
       )}
 
-      {state === 'closed' && <Message>{t.votingOpensAt(OPENS_AT)}</Message>}
+      {state === 'closed' && <Message>{`${t.votingOpensAt(OPENS_AT)} · ${t.floor(EVENTS.contest.floor)}`}</Message>}
 
-      {state === 'locked' && (
-        <Message>
-          <span className="text-glow text-2xl font-black text-neon uppercase">{t.votingClosed}</span>
-          {myVote ? <VoteCard label={t.youVoted} number={myVote} description={describe(myVote)} /> : t.didNotVote}
-        </Message>
+      {/* Locked: a ghost podium and list wait under the vote; published: the real ones */}
+      {(state === 'locked' || state === 'published') && (
+        <>
+          <Message>
+            {/* The ⓘ sits right after the heading, its panel full width under this row; pl-[38px] keeps the heading centred */}
+            <div className="relative flex w-full items-center justify-center pl-[38px]">
+              <span className="text-glow text-2xl font-black text-neon uppercase">{t.votingClosed}</span>
+              <InfoTip ariaLabel={t.prizeInfoLabel} closeLabel={t.close} className="-ml-1.5">
+                <InfoList items={state === 'published' ? t.prizeStepsPublished : t.prizeStepsLocked} />
+              </InfoTip>
+            </div>
+            {myVote ? <VoteCard label={t.youVoted} number={myVote} description={describe(myVote)} /> : t.didNotVote}
+          </Message>
+          <ContestResults t={t} results={state === 'published' ? results : null} contenders={contenders} myVote={myVote} />
+        </>
       )}
 
       {state === 'open' && myVote !== null && !changing && (

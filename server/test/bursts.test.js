@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findBursts } from '../src/bursts.js'
+import { findBursts } from '../src/rules/bursts.js'
 
 const S = 1000
 // n votes for one contestant from one IP, `every` ms apart, starting at `start`

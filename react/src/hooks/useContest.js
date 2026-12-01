@@ -25,9 +25,10 @@ export function useContest() {
   // Keep home's cached copy current, so its contest button is right the moment you go back
   const state = data?.state
   const myVote = data?.myVote
+  const publishedAt = data?.publishedAt
   useEffect(() => {
-    if (state !== undefined) saveJSON('contest', { state, myVote })
-  }, [state, myVote])
+    if (state !== undefined) saveJSON('contest', { state, myVote, publishedAt })
+  }, [state, myVote, publishedAt])
 
   // Resolves true when the server accepted the change
   async function write(call) {
@@ -51,6 +52,7 @@ export function useContest() {
     state: data?.state ?? null,
     contenders: data?.contenders ?? [],
     myVote: data?.myVote ?? null,
+    results: data?.results ?? null, // [{ number, votes, place }] once published, else null
     loading: data === null && error === null,
     error,
     busy,

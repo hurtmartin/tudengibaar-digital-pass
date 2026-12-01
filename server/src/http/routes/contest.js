@@ -1,7 +1,9 @@
 import { Hono } from 'hono'
 import { clientIp } from '../clientIp.js'
 import { voter } from '../middleware/voter.js'
+import { CONTEST_STATE } from '../../rules/contestState.js'
 import { createRateLimiter } from '../rateLimit.js'
+import { rank } from '../../rules/rank.js'
 import { parseNumber } from '../validate.js'
 
 const MINUTE = 60 * 1000
@@ -11,7 +13,7 @@ export function contestRoutes(db, { isProd, cookiePath }) {
   // Per phone (voter cookie): stops one person hammering the button
   const allowVoter = createRateLimiter({ limit: 10, windowMs: MINUTE })
   // Per network: venue Wi-Fi puts the whole party behind one IP, so this is only a ceiling against scripts
-  const allowIp = createRateLimiter({ limit: 600, windowMs: MINUTE })
+  const allowIp = createRateLimiter({ limit: 3000, windowMs: MINUTE })
 
   app.use(voter({ isProd, cookiePath }))
 
@@ -21,13 +23,19 @@ export function contestRoutes(db, { isProd, cookiePath }) {
     await next()
   })
 
-  app.get('/', (c) =>
-    c.json({
-      state: db.getContestState(),
+  // Places and counts only once published; until then results and publishedAt are null
+  app.get('/', (c) => {
+    const state = db.getContestState()
+    const published = state === CONTEST_STATE.PUBLISHED
+    return c.json({
+      state,
       contenders: db.listContenders(),
       myVote: db.getVote(c.get('voterId')),
-    }),
-  )
+      publishedAt: published ? db.getPublishedAt() : null,
+      endedEvents: db.listEndedEvents(),
+      results: published ? rank(db.results(), db.listTiebreak()).map(({ number, votes, place }) => ({ number, votes, place })) : null,
+    })
+  })
 
   app.put('/vote', async (c) => {
     const body = await c.req.json().catch(() => null)

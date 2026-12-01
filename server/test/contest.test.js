@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app.js'
-import { openDb } from '../src/db.js'
+import { openDb } from '../src/db/db.js'
 
 let db
 let app
@@ -51,7 +51,42 @@ describe('GET /api/contest', () => {
         { number: 12, description: 'hõbedane robot' },
       ],
       myVote: null,
+      publishedAt: null,
+      endedEvents: [],
+      results: null,
     })
+  })
+
+  it('hides results while locked, shows places and counts once published, hides them again on unpublish', async () => {
+    open()
+    const req = phone()
+    await req('PUT', '/vote', { number: 12 })
+    await phone()('PUT', '/vote', { number: 12 })
+    await phone()('PUT', '/vote', { number: 7 })
+    db.setContestState('open', 'locked')
+    expect((await req('GET', '')).body).toMatchObject({ state: 'locked', publishedAt: null, results: null })
+
+    db.setContestState('locked', 'published', 5000)
+    expect((await req('GET', '')).body).toMatchObject({
+      state: 'published',
+      myVote: 12,
+      publishedAt: 5000,
+      results: [
+        { number: 12, votes: 2, place: 1 },
+        { number: 7, votes: 1, place: 2 },
+      ],
+    })
+
+    db.setContestState('published', 'locked')
+    expect((await req('GET', '')).body).toMatchObject({ publishedAt: null, results: null })
+  })
+
+  it('leaves contestants without votes out of the results', async () => {
+    open()
+    await phone()('PUT', '/vote', { number: 7 })
+    db.setContestState('open', 'locked')
+    db.setContestState('locked', 'published')
+    expect((await phone()('GET', '')).body.results).toEqual([{ number: 7, votes: 1, place: 1 }])
   })
 })
 
@@ -99,9 +134,9 @@ describe('PUT /api/contest/vote', () => {
     expect(voteRows()).toBe(200)
   })
 
-  it('caps one IP at 600 vote requests per minute', async () => {
+  it('caps one IP at 3000 vote requests per minute', { timeout: 60_000 }, async () => {
     open()
-    for (let i = 0; i < 600; i++) expect((await phone('10.6.6.6')('PUT', '/vote', { number: 7 })).status).toBe(200)
+    for (let i = 0; i < 3000; i++) expect((await phone('10.6.6.6')('PUT', '/vote', { number: 7 })).status).toBe(200)
     expect((await phone('10.6.6.6')('PUT', '/vote', { number: 7 })).status).toBe(429)
     // Other networks still vote
     expect((await phone('10.6.6.7')('PUT', '/vote', { number: 7 })).status).toBe(200)
@@ -124,5 +159,20 @@ describe('DELETE /api/contest/vote', () => {
     db.setContestState('open', 'locked')
     expect(await req('DELETE', '/vote')).toMatchObject({ status: 409, body: { error: 'voting_not_open' } })
     expect((await req('GET', '')).body.myVote).toBe(7)
+  })
+})
+
+describe('event status', () => {
+  it('GET /api/contest includes the ended events', async () => {
+    db.endEvent('bingo')
+    expect((await phone()('GET', '')).body.endedEvents).toEqual(['bingo'])
+  })
+
+  it('GET /api/events gives the ended events and the contest state, without a cookie', async () => {
+    db.endEvent('longeropong')
+    open()
+    const res = await app.request('/api/events')
+    expect(res.headers.get('set-cookie')).toBeNull()
+    expect(await res.json()).toEqual({ endedEvents: ['longeropong'], contestState: 'open' })
   })
 })

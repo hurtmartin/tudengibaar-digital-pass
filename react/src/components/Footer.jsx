@@ -17,10 +17,10 @@ const SPONSORS = [
   { src: aLeCoqLogo, alt: 'A. Le Coq', width: 54, height: 20 },
 ]
 
+// One row per group; the group name is for screen readers only
 function LogoGroup({ logos, label }) {
   return (
-    // `contents`: the group stays for screen readers, but its logos join the footer's single wrapping row
-    <div role="group" aria-label={label} className="contents">
+    <div role="group" aria-label={label} className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
       {logos.map((logo) => (
         <img key={logo.alt} {...logo} className="h-5 w-auto opacity-80" />
       ))}
@@ -30,8 +30,8 @@ function LogoGroup({ logos, label }) {
 
 export default function Footer({ t }) {
   return (
-    // Gaps are the logos' clear space: at least one logo height (20px) beside, most of one between rows
-    <footer className="flex flex-wrap items-center justify-center gap-x-6 gap-y-4 border-t border-white/10 px-2 pt-4 pb-1">
+    // Organisers on top, sponsors below. Gaps keep the logos' clear space: one logo height (20px) beside each other
+    <footer className="flex flex-col items-center gap-4 border-t border-white/10 px-2 pt-4 pb-1">
       <LogoGroup logos={ORGANISERS} label={t.footerOrganizers} />
       <LogoGroup logos={SPONSORS} label={t.footerSponsors} />
     </footer>

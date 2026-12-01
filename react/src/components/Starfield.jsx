@@ -9,6 +9,7 @@ const FRAGMENT = `#version 300 es
 precision highp float;
 uniform float uTime;
 uniform float uDpr;
+uniform float uHeight; // canvas height in device px
 uniform vec2 uDir;
 uniform float uDensity, uDepth, uSpeed, uTwinkle, uGlow, uWarmth, uHaze;
 uniform vec3 uHazeColor;
@@ -41,7 +42,9 @@ float snoise(vec2 v) {
 }
 
 void main() {
-  vec2 px = gl_FragCoord.xy / uDpr; // CSS pixels, so the sky looks the same on every screen
+  // CSS pixels from the top-left (gl_FragCoord starts bottom-left), so the sky looks the same on every screen
+  // and stays put at the top if the canvas height ever changes (rotation, split screen)
+  vec2 px = vec2(gl_FragCoord.x, uHeight - gl_FragCoord.y) / uDpr;
   vec3 col = vec3(0.0);
 
   // Five star layers, far (small, slow) to near (big, fast)
@@ -119,7 +122,8 @@ function createSky(canvas) {
 
   const u = (name) => gl.getUniformLocation(program, name)
   const rad = (SKY.direction * Math.PI) / 180
-  gl.uniform2f(u('uDir'), Math.cos(rad), Math.sin(rad))
+  // y flipped: px.y grows downwards in the shader, SKY.direction counts 90° as up
+  gl.uniform2f(u('uDir'), Math.cos(rad), -Math.sin(rad))
   gl.uniform1f(u('uDensity'), SKY.density)
   gl.uniform1f(u('uDepth'), SKY.depth)
   gl.uniform1f(u('uSpeed'), SKY.speed)
@@ -129,6 +133,7 @@ function createSky(canvas) {
   gl.uniform1f(u('uHaze'), SKY.haze)
   gl.uniform3fv(u('uHazeColor'), SKY.hazeColor)
   const uDpr = u('uDpr')
+  const uHeight = u('uHeight')
   const uTime = u('uTime')
 
   return function draw(time) {
@@ -141,6 +146,7 @@ function createSky(canvas) {
       gl.viewport(0, 0, width, height)
     }
     gl.uniform1f(uDpr, dpr)
+    gl.uniform1f(uHeight, height)
     gl.uniform1f(uTime, time)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
@@ -195,7 +201,9 @@ export default function Starfield() {
   }, [])
 
   return (
-    <div className="chalk-bg pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
+    // As tall as the screen with the phone's address bar hidden (lvh, which never changes), so the bar sliding in
+    // or out doesn't resize the canvas and jump the sky; with the bar shown, the bottom strip is just off screen
+    <div className="chalk-bg pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh" aria-hidden="true">
       <canvas ref={canvasRef} className="absolute inset-0 size-full" />
     </div>
   )

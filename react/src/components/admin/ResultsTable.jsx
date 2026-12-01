@@ -1,10 +1,10 @@
 // Live results, read-only (deleting contestants lives on the Osalejad tab, so a mis-click here changes nothing).
-// Rows come from the server sorted by votes, then number. Ties share a place and the next place is skipped
-// (1, 1, 3). First place is tinted and labelled "Juhib", or "Viik" on every row tied for first, so the
-// winner can't be misread. The share column shows from sm up; on a phone the names need the room.
+// Rows and places come from the server (server/src/rank.js): ties share a place and the next is skipped (1, 1, 3)
+// unless a tie-break split them; no votes = no place. First place is tinted and labelled "Juhib", or "Viik" on
+// every row sharing it, so the winner can't be misread. The share column shows from sm up; on a phone the names need the room.
 export default function ResultsTable({ t, rows, totalVotes }) {
   const max = Math.max(0, ...rows.map((r) => r.votes))
-  const leaders = max > 0 ? rows.filter((r) => r.votes === max).length : 0
+  const leaders = rows.filter((r) => r.place === 1).length
 
   return (
     <section className="flex flex-col gap-3 rounded-2xl bg-surface/85 p-4">
@@ -25,12 +25,11 @@ export default function ResultsTable({ t, rows, totalVotes }) {
           </thead>
           <tbody>
             {rows.map((r) => {
-              const rank = rows.findIndex((o) => o.votes === r.votes) + 1
-              const leading = leaders > 0 && r.votes === max
+              const leading = r.place === 1
               const cell = `py-2 ${leading ? 'bg-neon/10' : ''}`
               return (
                 <tr key={r.number}>
-                  <td className={`${cell} rounded-l-lg pl-2 font-black tabular-nums ${leading ? 'text-neon' : 'text-muted'}`}>{rank}.</td>
+                  <td className={`${cell} rounded-l-lg pl-2 font-black tabular-nums ${leading ? 'text-neon' : 'text-muted'}`}>{r.place ? `${r.place}.` : '–'}</td>
                   <td className={`${cell} font-extrabold text-ink tabular-nums`}>#{r.number}</td>
                   <td className={`${cell} pr-3`}>
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">

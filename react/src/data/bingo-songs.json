@@ -1,0 +1,372 @@
+[
+  {
+    "id": "s01",
+    "title": "Yeah!",
+    "artist": "USHER"
+  },
+  {
+    "id": "s02",
+    "title": "In Da Club",
+    "artist": "50 Cent"
+  },
+  {
+    "id": "s03",
+    "title": "SexyBack",
+    "artist": "Justin Timberlake",
+    "shortArtist": "Timberlake"
+  },
+  {
+    "id": "s04",
+    "title": "Sandstorm",
+    "artist": "Darude"
+  },
+  {
+    "id": "s05",
+    "title": "Super Freak",
+    "artist": "Rick James"
+  },
+  {
+    "id": "s06",
+    "title": "Can't Get You out of My Head",
+    "artist": "Kylie Minogue",
+    "shortTitle": "Can't Get You …",
+    "shortArtist": "Kylie"
+  },
+  {
+    "id": "s07",
+    "title": "Gangsta's Paradise",
+    "artist": "Coolio"
+  },
+  {
+    "id": "s08",
+    "title": "Hey Ya!",
+    "artist": "Outkast"
+  },
+  {
+    "id": "s09",
+    "title": "Stronger",
+    "artist": "Kanye West"
+  },
+  {
+    "id": "s10",
+    "title": "Gangnam Style",
+    "artist": "PSY"
+  },
+  {
+    "id": "s11",
+    "title": "Levitating",
+    "artist": "Dua Lipa"
+  },
+  {
+    "id": "s12",
+    "title": "Legendaarne",
+    "artist": "Toe Tag"
+  },
+  {
+    "id": "s13",
+    "title": "Elu täie raha eest",
+    "artist": "KOIT TOOME"
+  },
+  {
+    "id": "s14",
+    "title": "Forget You",
+    "artist": "CeeLo Green"
+  },
+  {
+    "id": "s15",
+    "title": "Still D.R.E.",
+    "artist": "Dr. Dre"
+  },
+  {
+    "id": "s16",
+    "title": "Last Friday Night",
+    "artist": "Katy Perry"
+  },
+  {
+    "id": "s17",
+    "title": "Where Have You Been",
+    "artist": "Rihanna"
+  },
+  {
+    "id": "s18",
+    "title": "Kickstarts",
+    "artist": "Example"
+  },
+  {
+    "id": "s19",
+    "title": "Kesköödisko",
+    "artist": "Clicherik & Mäx",
+    "shortArtist": "C&M"
+  },
+  {
+    "id": "s20",
+    "title": "Pärlipüüdja",
+    "artist": "Karavan"
+  },
+  {
+    "id": "s21",
+    "title": "Valged Ööd",
+    "artist": "Getter Jaani"
+  },
+  {
+    "id": "s22",
+    "title": "oliver",
+    "artist": "villemdrillem"
+  },
+  {
+    "id": "s23",
+    "title": "Aluspükse",
+    "artist": "5MIINUST"
+  },
+  {
+    "id": "s24",
+    "title": "Don't Start Now",
+    "artist": "Dua Lipa"
+  },
+  {
+    "id": "s25",
+    "title": "Tiffer",
+    "artist": "Ursula"
+  },
+  {
+    "id": "s26",
+    "title": "Freed from Desire",
+    "artist": "Gala"
+  },
+  {
+    "id": "s27",
+    "title": "X-RAY",
+    "artist": "Tommy Cash"
+  },
+  {
+    "id": "s28",
+    "title": "Nii lihtsalt ei saa",
+    "artist": "Põhja-Tallinn",
+    "shortArtist": "P-Tallinn"
+  },
+  {
+    "id": "s29",
+    "title": "Time of Our Lives",
+    "artist": "Pitbull"
+  },
+  {
+    "id": "s30",
+    "title": "Mis Tegema Nüüd Pean",
+    "artist": "Caater",
+    "shortTitle": "Mis Tegema Nüüd"
+  },
+  {
+    "id": "s31",
+    "title": "Danza Kuduro",
+    "artist": "Don Omar"
+  },
+  {
+    "id": "s32",
+    "title": "B.O.T.A.",
+    "artist": "Eliza Rose"
+  },
+  {
+    "id": "s33",
+    "title": "Raju reede",
+    "artist": "Merlyn Uusküla",
+    "shortArtist": "Merlyn"
+  },
+  {
+    "id": "s34",
+    "title": "Nii Kuum",
+    "artist": "NEXUS"
+  },
+  {
+    "id": "s35",
+    "title": "Baianá",
+    "artist": "Bakermat"
+  },
+  {
+    "id": "s36",
+    "title": "Ainult unustamiseks",
+    "artist": "Smilers"
+  },
+  {
+    "id": "s37",
+    "title": "I Gotta Feeling",
+    "artist": "Black Eyed Peas",
+    "shortArtist": "BEP"
+  },
+  {
+    "id": "s38",
+    "title": "Kesköödisko",
+    "artist": "Traffic"
+  },
+  {
+    "id": "s39",
+    "title": "Meet Me Halfway",
+    "artist": "Black Eyed Peas",
+    "shortArtist": "BEP"
+  },
+  {
+    "id": "s40",
+    "title": "Kiki Miki",
+    "artist": "Arop"
+  },
+  {
+    "id": "s41",
+    "title": "Only Girl (In The World)",
+    "artist": "Rihanna",
+    "shortTitle": "Only Girl"
+  },
+  {
+    "id": "s42",
+    "title": "Just Dance",
+    "artist": "Lady Gaga"
+  },
+  {
+    "id": "s43",
+    "title": "Safe and Sound",
+    "artist": "Capital Cities",
+    "shortArtist": "Capital C."
+  },
+  {
+    "id": "s44",
+    "title": "Livin' la Vida Loca",
+    "artist": "Ricky Martin",
+    "shortArtist": "R. Martin"
+  },
+  {
+    "id": "s45",
+    "title": "Call on Me",
+    "artist": "Eric Prydz"
+  },
+  {
+    "id": "s46",
+    "title": "anna teada",
+    "artist": "säm"
+  },
+  {
+    "id": "s47",
+    "title": "Mina Ka",
+    "artist": "nublu"
+  },
+  {
+    "id": "s48",
+    "title": "kastehein",
+    "artist": "nublu"
+  },
+  {
+    "id": "s49",
+    "title": "leekiv armastus",
+    "artist": "villemdrillem"
+  },
+  {
+    "id": "s50",
+    "title": "push it",
+    "artist": "nublu"
+  },
+  {
+    "id": "s51",
+    "title": "Kajakad",
+    "artist": "säm"
+  },
+  {
+    "id": "s52",
+    "title": "Mõista-mõista",
+    "artist": "kewin"
+  },
+  {
+    "id": "s53",
+    "title": "mr. atškoo",
+    "artist": "villemdrillem"
+  },
+  {
+    "id": "s54",
+    "title": "Lush Life",
+    "artist": "Zara Larsson"
+  },
+  {
+    "id": "s55",
+    "title": "Heads Will Roll",
+    "artist": "Yeah Yeah Yeahs",
+    "shortArtist": "YYYs"
+  },
+  {
+    "id": "s56",
+    "title": "KUHU KADUS STEN?",
+    "artist": "gameboy tetris",
+    "shortArtist": "g. tetris"
+  },
+  {
+    "id": "s57",
+    "title": "Maakas",
+    "artist": "Clicherik & Mäx",
+    "shortArtist": "C&M"
+  },
+  {
+    "id": "s58",
+    "title": "Lähen ja tulen",
+    "artist": "Põhja-Tallinn",
+    "shortArtist": "P-Tallinn"
+  },
+  {
+    "id": "s59",
+    "title": "Miniseelik",
+    "artist": "LEGEND"
+  },
+  {
+    "id": "s60",
+    "title": "TIIGER",
+    "artist": "PRODIGYBOYS"
+  },
+  {
+    "id": "s61",
+    "title": "Lihtsalt kaaslane",
+    "artist": "Clicherik & Mäx",
+    "shortArtist": "C&M"
+  },
+  {
+    "id": "s62",
+    "title": "Just The Way You Are",
+    "artist": "Milky"
+  },
+  {
+    "id": "s63",
+    "title": "Missing",
+    "artist": "Everything But The Girl",
+    "shortArtist": "EBTG"
+  },
+  {
+    "id": "s64",
+    "title": "Get Lucky",
+    "artist": "Daft Punk"
+  },
+  {
+    "id": "s65",
+    "title": "Armastan ma luuserit",
+    "artist": "Smilers"
+  },
+  {
+    "id": "s66",
+    "title": "Party Rock Anthem",
+    "artist": "LMFAO"
+  },
+  {
+    "id": "s67",
+    "title": "Destination Calabria",
+    "artist": "Alex Gaudino",
+    "shortTitle": "Calabria",
+    "shortArtist": "Gaudino"
+  },
+  {
+    "id": "s68",
+    "title": "Hung Up",
+    "artist": "Madonna"
+  },
+  {
+    "id": "s69",
+    "title": "Flower In A Hurricane",
+    "artist": "Justice"
+  },
+  {
+    "id": "s70",
+    "title": "I Just Came To Pop It",
+    "artist": "Offset"
+  }
+]

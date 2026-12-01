@@ -1,12 +1,14 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { Hono } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
-import { findBursts } from '../bursts.js'
+import { findBursts } from '../../rules/bursts.js'
 import { clientIp } from '../clientIp.js'
-import { canTransition, isContestState } from '../contestState.js'
-import { DbError } from '../db.js'
+import { canTransition, isContestState } from '../../rules/contestState.js'
+import { isEndableEvent } from '../../rules/events.js'
+import { DbError } from '../../db/db.js'
 import { requireAdmin, SESSION_COOKIE } from '../middleware/requireAdmin.js'
 import { createRateLimiter } from '../rateLimit.js'
+import { hasUnresolvedTie, rank, tieGroups } from '../../rules/rank.js'
 import { parseBulk, parseDescription, parseNumber } from '../validate.js'
 
 const SESSION_MS = 12 * 60 * 60 * 1000
@@ -49,14 +51,38 @@ export function adminRoutes(db, { adminPasswordSha256, isProd, cookiePath }) {
   // --- Everything registered below this line requires a valid session ---
   app.use('*', requireAdmin(db))
 
+  // Rows in final order (tie-breaks applied) with their place; zero-vote contestants last, with place null.
+  // `ties` are the groups that need a tie-break, `tiebreak` what has been tapped so far.
   app.get('/results', (c) => {
-    const rows = db.results()
+    const results = db.results()
+    const tiebreak = db.listTiebreak()
+    const ranked = rank(results, tiebreak)
     return c.json({
       state: db.getContestState(),
-      totalVotes: rows.reduce((sum, r) => sum + r.votes, 0),
-      rows,
+      totalVotes: results.reduce((sum, r) => sum + r.votes, 0),
+      rows: [...ranked, ...results.filter((r) => r.votes === 0).map((r) => ({ ...r, place: null }))],
+      ties: tieGroups(results),
+      tiebreak,
+      unresolved: hasUnresolvedTie(ranked),
       bursts: findBursts(db.voteLog()),
+      endedEvents: db.listEndedEvents(),
     })
+  })
+
+  // Order for one tie group, best first ({ order: [9, 4] }); may be partial. Only while votes are final.
+  app.put('/tiebreak', async (c) => {
+    const body = await c.req.json().catch(() => null)
+    const order = Array.isArray(body?.order) ? body.order.map(parseNumber) : []
+    if (order.length === 0 || order.includes(null) || new Set(order).size !== order.length) {
+      return c.json({ error: 'invalid_order' }, 400)
+    }
+    db.setTiebreak(order) // not locked/published → 409, not one current tie group → 400 via app.onError
+    return c.body(null, 204)
+  })
+
+  app.delete('/tiebreak', (c) => {
+    db.clearTiebreak() // not locked/published → 409 via app.onError
+    return c.body(null, 204)
   })
 
   // Deletes exactly the votes of one reported burst: same IP and contestant, inside its time range
@@ -97,11 +123,34 @@ export function adminRoutes(db, { adminPasswordSha256, isProd, cookiePath }) {
     return c.json({ added, errors })
   })
 
+  // ?withVotes=1 also deletes the contestant's votes (the admin confirmed it); without it, votes → 409
   app.delete('/contenders/:number', (c) => {
     const number = parseNumber(c.req.param('number'))
     if (number === null) return c.json({ error: 'invalid_number' }, 400)
-    db.deleteContender(number) // missing → 404, has votes → 409 via app.onError
+    db.deleteContender(number, { withVotes: c.req.query('withVotes') === '1' }) // missing → 404, has votes → 409 via app.onError
     return c.body(null, 204)
+  })
+
+  // Only the description can change: votes point at the number, so they stay with the contestant
+  app.patch('/contenders/:number', async (c) => {
+    const number = parseNumber(c.req.param('number'))
+    if (number === null) return c.json({ error: 'invalid_number' }, 400)
+    const body = await c.req.json().catch(() => null)
+    const description = parseDescription(body?.description)
+    if (description === null) return c.json({ error: 'invalid_description' }, 400)
+    db.updateContender(number, description) // missing → 404 via app.onError
+    return c.json({ number, description })
+  })
+
+  // Ends an event ({ ended: true }) or reopens it ({ ended: false }); repeating either is harmless
+  app.put('/events/:event', async (c) => {
+    const event = c.req.param('event')
+    if (!isEndableEvent(event)) return c.json({ error: 'invalid_event' }, 400)
+    const body = await c.req.json().catch(() => null)
+    if (typeof body?.ended !== 'boolean') return c.json({ error: 'invalid_event' }, 400)
+    if (body.ended) db.endEvent(event)
+    else db.reopenEvent(event)
+    return c.json({ endedEvents: db.listEndedEvents() })
   })
 
   app.put('/contest-state', async (c) => {
