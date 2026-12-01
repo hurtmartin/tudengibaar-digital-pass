@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_DESCRIPTION, parseBulk, parseDescription, parseNumber } from '../src/validate.js'
+import { MAX_DESCRIPTION, parseBulk, parseDescription, parseNumber } from '../src/http/validate.js'
 
 describe('parseNumber', () => {
   it.each([

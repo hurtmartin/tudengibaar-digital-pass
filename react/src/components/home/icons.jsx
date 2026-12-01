@@ -1,7 +1,7 @@
 import { useId } from 'react'
 
 // PLACEHOLDER icons for the home buttons, until custom button art replaces them.
-// Music and shirt paths are from Lucide (lucide.dev, ISC licence); the planet is drawn here.
+// Music and shirt paths are from Lucide (lucide.dev, ISC licence); the planet and the cup are drawn here.
 // To swap one: replace its component, or pass a different `icon` to EventButton in HomePage.jsx.
 
 function Icon({ children }) {
@@ -26,6 +26,22 @@ export function ShirtIcon() {
   return (
     <Icon>
       <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
+    </Icon>
+  )
+}
+
+// A party cup with a ball flying in from the left, trailing a fading arc of dots
+export function CupIcon() {
+  return (
+    <Icon>
+      <path d="M9 10h12l-1.4 10.2a1 1 0 0 1-1 .8h-7.2a1 1 0 0 1-1-.8Z" />
+      <path d="M9.5 13.5h11" />
+      <g fill="currentColor" stroke="none">
+        <circle cx="6.5" cy="5" r="2" />
+        <circle cx="3.6" cy="7.4" r="1.1" opacity=".75" />
+        <circle cx="2" cy="10.4" r=".8" opacity=".5" />
+        <circle cx="1.3" cy="13.4" r=".6" opacity=".3" />
+      </g>
     </Icon>
   )
 }

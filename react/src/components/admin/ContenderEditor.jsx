@@ -1,11 +1,11 @@
 import { useId, useRef, useState } from 'react'
 import { addContender, bulkContenders } from '../../lib/api.js'
 
-const MAX_DESCRIPTION = 67 // same limit as the server (validate.js) and the DB CHECK (schema.sql)
+export const MAX_DESCRIPTION = 67 // same limit as the server (validate.js) and the DB CHECK (schema.sql)
 
-const inputClass =
+export const inputClass =
   'h-12 rounded-xl border-2 border-white/15 bg-space px-3 text-base font-semibold text-ink outline-none transition-colors focus:border-neon'
-const buttonClass =
+export const buttonClass =
   'h-12 cursor-pointer rounded-xl bg-neon px-5 font-extrabold tracking-wider text-space uppercase transition-[opacity,filter] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon'
 
 export default function ContenderEditor({ t, act }) {

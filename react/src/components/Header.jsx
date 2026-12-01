@@ -25,7 +25,10 @@ export default function Header({ t, lang, onLangChange, title, isHome }) {
       </div>
 
       <h1 className="flex flex-col items-center text-center leading-none uppercase">
-        <span className="text-lg font-extrabold tracking-[0.32em] text-ink">{t.title}</span>
+        {/* id: the home page's Longeropong info panel opens just below it */}
+        <span id="site-title" className="text-lg font-extrabold tracking-[0.32em] text-ink">
+          {t.title}
+        </span>
         {/* Titles longer than 8 letters (PLANEEDID) don't fit a 360px phone at 5xl */}
         <span className={`text-glow mt-1 font-black tracking-[0.18em] text-neon ${heading.length > 8 ? 'text-4xl' : 'text-5xl'}`}>
           {heading}

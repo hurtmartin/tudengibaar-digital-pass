@@ -4,10 +4,12 @@ import AdminTabs from '../components/admin/AdminTabs.jsx'
 import ContenderEditor from '../components/admin/ContenderEditor.jsx'
 import ContenderList from '../components/admin/ContenderList.jsx'
 import DeviceReset from '../components/admin/DeviceReset.jsx'
+import EventsPanel from '../components/admin/EventsPanel.jsx'
 import LoginForm from '../components/admin/LoginForm.jsx'
 import ResultsTable from '../components/admin/ResultsTable.jsx'
 import StatusBar from '../components/admin/StatusBar.jsx'
 import SuspiciousVotes from '../components/admin/SuspiciousVotes.jsx'
+import TieBreak from '../components/admin/TieBreak.jsx'
 import { usePolling } from '../hooks/usePolling.js'
 import { adminLogout, adminSession, getResults } from '../lib/api.js'
 
@@ -52,7 +54,8 @@ export default function AdminPage() {
 }
 
 // Only mounted while logged in, so polling stops at logout.
-// Sticky status bar on top, then two tabs: Hääletus (live results, suspicious votes) and Osalejad (setup).
+// Sticky status bar on top, then three tabs: Sündmused (ending events, the voting buttons), Hääletus (live results,
+// suspicious votes) and Osalejad (setup).
 // Both tab panels stay mounted (the hidden one just isn't shown), so typed text and an undo bar survive a switch.
 function Dashboard({ t, onLoggedOut }) {
   const [data, setData] = useState(null)
@@ -115,7 +118,6 @@ function Dashboard({ t, onLoggedOut }) {
         updated={updated}
         pollError={error}
         onRetry={refresh}
-        act={act}
       />
 
       <AdminTabs
@@ -127,7 +129,14 @@ function Dashboard({ t, onLoggedOut }) {
         contenderCount={data.rows.length}
       />
 
+      <div {...panel('events')}>
+        <EventsPanel t={t} endedEvents={data.endedEvents} contestState={data.state} unresolved={data.unresolved} act={act} />
+      </div>
       <div {...panel('voting')} className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        {/* Ties only matter once votes are final; while voting is open they come and go */}
+        {['locked', 'published'].includes(data.state) && data.ties.length > 0 && (
+          <TieBreak t={t} ties={data.ties} tiebreak={data.tiebreak} rows={data.rows} act={act} />
+        )}
         <ResultsTable t={t} rows={data.rows} totalVotes={data.totalVotes} />
         <SuspiciousVotes t={t} bursts={data.bursts} rows={data.rows} act={act} />
       </div>

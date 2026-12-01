@@ -1,21 +1,35 @@
 import { describe, expect, it } from 'vitest'
-import { EVENTS, isLive } from '../src/data/events.js'
+import { EVENTS, eventStatus } from '../src/data/events.js'
 
-const at = (iso) => new Date(iso).getTime()
+describe('eventStatus', () => {
+  const before = (key) => EVENTS[key].startsAt.getTime() - 1
+  const after = (key) => EVENTS[key].startsAt.getTime()
+  const server = (endedEvents = [], contestState = 'closed') => ({ endedEvents, contestState })
 
-describe('isLive', () => {
-  it('is live from the start up to (not including) the end', () => {
-    expect(isLive(EVENTS.bingo, at('2026-12-04T22:14:59+02:00'))).toBe(false)
-    expect(isLive(EVENTS.bingo, at('2026-12-04T22:15:00+02:00'))).toBe(true)
-    expect(isLive(EVENTS.bingo, at('2026-12-04T23:00:00+02:00'))).toBe(false)
+  it('shows only the times without an answer from the server', () => {
+    for (const key of ['bingo', 'longeropong', 'contest']) expect(eventStatus(key, after(key), null)).toBe('scheduled')
   })
 
-  it('puts the contest after midnight, on 5 Dec', () => {
-    expect(isLive(EVENTS.contest, at('2026-12-05T01:00:00+02:00'))).toBe(true)
-    expect(isLive(EVENTS.contest, at('2026-12-04T01:00:00+02:00'))).toBe(false)
+  it('bingo: no chip before its start, live from it until ended', () => {
+    expect(eventStatus('bingo', before('bingo'), server())).toBe('scheduled')
+    expect(eventStatus('bingo', after('bingo'), server())).toBe('live')
+    expect(eventStatus('bingo', after('bingo'), server(['bingo']))).toBe('ended')
   })
 
-  it('is never live for the all-night chase', () => {
-    expect(isLive(EVENTS.chase, at('2026-12-04T23:30:00+02:00'))).toBe(false)
+  it('Longeropong shows only its time while bingo runs, then is soon until its start, then live until ended', () => {
+    expect(eventStatus('longeropong', after('longeropong'), server())).toBe('scheduled')
+    expect(eventStatus('longeropong', before('longeropong'), server(['bingo']))).toBe('soon')
+    expect(eventStatus('longeropong', after('longeropong'), server(['bingo']))).toBe('live')
+    expect(eventStatus('longeropong', after('longeropong'), server(['bingo', 'longeropong']))).toBe('ended')
+  })
+
+  it('the contest shows only its time while Longeropong runs, is soon until voting opens, live while open, ended once locked', () => {
+    const t = after('contest')
+    expect(eventStatus('contest', t, server(['bingo']))).toBe('scheduled')
+    expect(eventStatus('contest', before('contest'), server(['bingo', 'longeropong']))).toBe('soon')
+    expect(eventStatus('contest', t, server(['bingo', 'longeropong']))).toBe('soon')
+    expect(eventStatus('contest', t, server(['bingo', 'longeropong'], 'open'))).toBe('live')
+    expect(eventStatus('contest', t, server(['bingo', 'longeropong'], 'locked'))).toBe('ended')
+    expect(eventStatus('contest', t, server(['bingo', 'longeropong'], 'published'))).toBe('ended')
   })
 })

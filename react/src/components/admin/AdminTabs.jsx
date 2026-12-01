@@ -1,8 +1,8 @@
 import { useRef } from 'react'
 
-const TABS = ['voting', 'contenders']
+const TABS = ['events', 'voting', 'contenders']
 
-// Two tabs: running the vote live, and setting up contestants. ARIA tabs pattern: ←/→ move between tabs,
+// Three tabs: ending events and moving the vote's states, watching the vote live, and setting up contestants. ARIA tabs pattern: ←/→ move between tabs,
 // only the selected tab is in the Tab order. The voting tab shows a red count while there are suspicious bursts,
 // so they're noticed from the other tab too.
 // Tab ids are `${idPrefix}-${id}`, their panels `${idPrefix}-${id}-panel`.
@@ -36,7 +36,7 @@ export default function AdminTabs({ t, tab, onChange, idPrefix, burstCount, cont
               selected ? 'bg-neon text-space' : 'text-muted hover:bg-white/5 hover:text-ink'
             }`}
           >
-            {id === 'voting' ? t.tabVoting : t.tabContenders}
+            {{ events: t.tabEvents, voting: t.tabVoting, contenders: t.tabContenders }[id]}
             {id === 'voting' && burstCount > 0 && (
               <span className="flex items-center rounded-full bg-danger px-2 text-xs font-black text-space tabular-nums">
                 {burstCount}

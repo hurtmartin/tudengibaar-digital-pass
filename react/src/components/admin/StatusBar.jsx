@@ -1,27 +1,12 @@
 import { useEffect, useState } from 'react'
 import { ADMIN_STALE_MS } from '../../constants.js'
-import { setContestState } from '../../lib/api.js'
-import TwoTapButton from './TwoTapButton.jsx'
 
-// The one move allowed from each state (same rules as the server's contestState.js)
-const NEXT = { closed: 'open', open: 'locked', locked: 'open' }
-
-// Pinned to the top of the admin page, so the voting state and its button are always in reach.
+// Pinned to the top of the admin page, so the voting state is always in view (its buttons are on the Sündmused tab).
 // Also says when the numbers were last refreshed, and warns once refreshes have been failing for a while.
-export default function StatusBar({ t, state, totalVotes, updated, pollError, onRetry, act }) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(null)
+export default function StatusBar({ t, state, totalVotes, updated, pollError, onRetry }) {
   const now = useSecondClock()
-  const next = NEXT[state]
   const staleSeconds = updated ? Math.floor((now - updated.getTime()) / 1000) : 0
   const stale = updated !== null && now - updated.getTime() > ADMIN_STALE_MS
-
-  async function handlePress() {
-    setBusy(true)
-    const result = await act(() => setContestState(next))
-    setBusy(false)
-    setError(result.ok ? null : (t.adminErrors[result.code] ?? t.adminErrorFallback))
-  }
 
   return (
     <section
@@ -50,35 +35,18 @@ export default function StatusBar({ t, state, totalVotes, updated, pollError, on
           <span className="text-muted tabular-nums">{updated && t.updatedAt(updated.toTimeString().slice(0, 8))}</span>
         )}
       </div>
-
-      <TwoTapButton
-        key={state}
-        confirm={next === 'locked'}
-        label={next === 'locked' ? t.lockVoting : state === 'locked' ? t.reopenVoting : t.openVoting}
-        armedLabel={t.lockConfirm}
-        busyLabel={t.saving}
-        busy={busy}
-        onPress={handlePress}
-        idleClass={next === 'locked' ? 'border-2 border-danger text-danger hover:bg-danger/10' : 'bg-neon text-space hover:brightness-110'}
-        armedClass="bg-danger text-space"
-        className="h-12 w-full px-5 sm:w-auto sm:min-w-60"
-      />
-
-      {error && (
-        <p role="alert" className="w-full text-sm font-semibold text-danger">
-          {error}
-        </p>
-      )}
     </section>
   )
 }
 
-// State as icon + word, never colour alone: grey ring (closed), pulsing green dot (open), lock (locked)
-function StateBadge({ t, state }) {
+// State as icon + word, never colour alone: grey ring (closed), pulsing green dot (open), lock (locked),
+// trophy on solid green (published)
+export function StateBadge({ t, state }) {
   const style = {
     closed: 'border-white/30 text-muted',
     open: 'border-neon text-neon glow-neon',
     locked: 'border-danger text-danger',
+    published: 'border-neon bg-neon text-space',
   }[state]
   return (
     <span
@@ -91,6 +59,12 @@ function StateBadge({ t, state }) {
         <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
           <rect x="5" y="11" width="14" height="9" rx="2" />
           <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </svg>
+      )}
+      {state === 'published' && (
+        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+          <path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8" />
         </svg>
       )}
       {t.stateLabel[state]}

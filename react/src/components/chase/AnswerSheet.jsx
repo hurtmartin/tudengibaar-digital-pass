@@ -1,10 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useBackToClose } from '../../hooks/useBackToClose.js'
+import { useExit } from '../../hooks/useExit.js'
 
 // Bottom sheet for answering the `next` planet's riddle
 export default function AnswerSheet({ number, total, t, onSubmit, onClose: onClosed }) {
-  // Every way of closing goes through `onClose`, so the phone's Back closes the sheet too
-  const onClose = useBackToClose(true, onClosed)
+  // Every way of closing goes through `onClose`, so the phone's Back closes the sheet too.
+  // It slides down first and unmounts (onClosed) when that animation ends.
+  const { closing, close, onAnimationEnd } = useExit(onClosed)
+  const onClose = useBackToClose(true, close)
   const [answer, setAnswer] = useState('')
   const [error, setError] = useState('')
   const [checking, setChecking] = useState(false)
@@ -55,13 +58,18 @@ export default function AnswerSheet({ number, total, t, onSubmit, onClose: onClo
 
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center">
-      <div className="animate-fade-in absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      <div
+        className={`absolute inset-0 bg-black/70 backdrop-blur-sm ${closing ? 'animate-fade-out pointer-events-none' : 'animate-fade-in'}`}
+        onClick={onClose}
+        aria-hidden="true"
+      />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="animate-sheet-in relative w-full max-w-md rounded-t-3xl border-t border-x border-neon/40 bg-surface px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_-10px_40px_-10px_rgba(52,200,108,0.35)]"
+        onAnimationEnd={onAnimationEnd}
+        className={`${closing ? 'animate-sheet-out' : 'animate-sheet-in'} relative w-full max-w-md rounded-t-3xl border-t border-x border-neon/40 bg-surface px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_-10px_40px_-10px_rgba(52,200,108,0.35)]`}
       >
         <div className="flex items-start justify-between gap-3">
           <h2 id={titleId} className="text-2xl font-extrabold text-ink">
@@ -79,7 +87,11 @@ export default function AnswerSheet({ number, total, t, onSubmit, onClose: onClo
           </button>
         </div>
 
-        <p className="mt-2 text-base leading-relaxed text-ink/90">{t.planetHints[number - 1]}</p>
+        {/* Planet 1 asks its riddle right here; every later one only hints where the planet and its riddle are */}
+        <p className="mt-2 text-xs font-bold tracking-wider text-neon uppercase">
+          {number === 1 ? t.planetQuestion : t.planetHint}
+        </p>
+        <p className="mt-1 text-base leading-relaxed text-ink/90">{t.planetHints[number - 1]}</p>
 
         <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-3" noValidate>
           <label htmlFor={inputId} className="text-sm font-bold text-ink">

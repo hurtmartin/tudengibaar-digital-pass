@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app.js'
-import { openDb } from '../src/db.js'
+import { openDb } from '../src/db/db.js'
 
 const staticDir = mkdtempSync(join(tmpdir(), 'pass-static-'))
 writeFileSync(join(staticDir, 'index.html'), '<!doctype html><title>spa</title>')
