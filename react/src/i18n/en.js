@@ -59,6 +59,8 @@ export default {
   partyOverTitle: 'The party is over!',
   partyOverLeave: 'How to leave',
   partyOverText: "Please leave through the front door, and make sure you don't leave anything behind. Thanks for coming!",
+  followUs: 'Follow us',
+  thanksSponsors: 'Thanks to our sponsors',
 
   // ── Bingo ─────────────────────────────────────────────────────────────────────
   howToSteps: [
@@ -76,9 +78,6 @@ export default {
   cornersToast: 'BINGO! Corners down.',
   fullTitle: 'COSMIC!',
   fullText: 'Congratulations on completing the full game! You are officially a Student Bar music bingo winner!',
-  reset: 'Start over',
-  resetConfirm: 'Sure? Tap again',
-  resetDone: 'Card cleared',
 
   // ── Outfit contest ────────────────────────────────────────────────────────────
   unavailable: 'Voting is unavailable right now. Check your connection.',
@@ -141,9 +140,13 @@ export default {
   solvedToast: 'Completed ✓',
   planetOf: (n, total) => `Planet ${n}/${total}`,
   // LOOK OVER THIS WITH JEGOR
-  // PLACEHOLDER: planet 1's riddle itself, then one hint per planet 2–8 (where in the venue the planet and its
-  // riddle are). Replace before the event.
-  planetHints: ['This is question 1.', ...Array.from({ length: 7 }, (_, i) => `This is hint ${i + 2}.`)],
+  // Planet 1's riddle itself, then one hint per planet 2–8 (where in the venue the planet and its
+  // riddle are). PLACEHOLDER: hints 2–8, replace before the event.
+  planetHints: [
+      'Which planet has the shortest year in our Solar System, completing one orbit around the Sun in just 88 Earth days?',
+        ...Array.from({ length: 7 },
+            (_, i) =>
+                `This is hint ${i + 2}.`)],
   planetQuestion: 'Question',
   planetHint: 'Hint',
   answerLabel: 'Enter the answer',

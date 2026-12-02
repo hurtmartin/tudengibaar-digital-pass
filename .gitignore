@@ -12,7 +12,11 @@
 CLAUDE.md
 workflow.md
 PLAN.md
-
+DEMO.md
+PLAN2.md
+UX-REVIEW.md
+ux-prompt.md
+organisers.md
 # React
 react/logs
 react/**/*.log
@@ -40,7 +44,3 @@ server/**/*.db
 server/**/*.db-*
 server/.env
 server/release.zip
-DEMO.md
-PLAN2.md
-UX-REVIEW.md
-ux-prompt.md

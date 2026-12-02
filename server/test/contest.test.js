@@ -10,7 +10,8 @@ beforeEach(() => {
   db = openDb(':memory:')
   db.addContender(7, 'punane tulnukas')
   db.addContender(12, 'hõbedane robot')
-  app = createApp(db, { adminPasswordSha256: '0'.repeat(64) })
+  // Most tests vote right after the first visit; the minimum age has its own tests below
+  app = createApp(db, { adminPasswordSha256: '0'.repeat(64), voterMinAgeMs: 0 })
 })
 afterEach(() => db.close())
 
@@ -140,6 +141,45 @@ describe('PUT /api/contest/vote', () => {
     expect((await phone('10.6.6.6')('PUT', '/vote', { number: 7 })).status).toBe(429)
     // Other networks still vote
     expect((await phone('10.6.6.7')('PUT', '/vote', { number: 7 })).status).toBe(200)
+  })
+})
+
+describe('voter ids', () => {
+  const voterRows = () => db.raw.prepare('SELECT COUNT(*) FROM voters').pluck().get()
+
+  it('replaces a made-up id instead of letting it vote', async () => {
+    open()
+    const res = await app.request('/api/contest/vote', {
+      method: 'PUT',
+      headers: { cookie: 'voter_id=11111111-2222-3333-4444-555555555555', 'content-type': 'application/json' },
+      body: JSON.stringify({ number: 7 }),
+    })
+    expect(res.headers.get('set-cookie')).toMatch(/^voter_id=[0-9a-f-]{36};/)
+    expect(res.headers.get('set-cookie')).not.toMatch(/11111111-2222/)
+    expect(voterRows()).toBe(1)
+  })
+
+  it('refuses a vote from an id younger than the minimum age, then takes it', async () => {
+    app = createApp(db, { adminPasswordSha256: '0'.repeat(64), voterMinAgeMs: 5_000 })
+    open()
+    const req = phone()
+    await req('GET', '')
+    const early = await req('PUT', '/vote', { number: 7 })
+    expect(early).toMatchObject({ status: 403, body: { error: 'voter_too_new' } })
+    expect(early.body.retryAfterMs).toBeGreaterThan(0)
+    expect(early.body.retryAfterMs).toBeLessThanOrEqual(5_000)
+    expect(voteRows()).toBe(0)
+
+    // Six seconds later
+    db.raw.prepare('UPDATE voters SET issued_at = issued_at - 6000').run()
+    expect(await req('PUT', '/vote', { number: 7 })).toMatchObject({ status: 200, body: { myVote: 7 } })
+  })
+
+  it('refuses a vote sent with no cookie at all (a fresh id every time)', async () => {
+    app = createApp(db, { adminPasswordSha256: '0'.repeat(64) })
+    open()
+    for (let i = 0; i < 5; i++) expect((await phone()('PUT', '/vote', { number: 7 })).status).toBe(403)
+    expect(voteRows()).toBe(0)
   })
 })
 

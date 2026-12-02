@@ -60,6 +60,8 @@ export default {
   partyOverTitle: 'Pidu on läbi!',
   partyOverLeave: 'Kuidas lahkuda',
   partyOverText: 'Palun lahku peaukse kaudu ja vaata, et midagi maha ei jääks. Aitäh, et tulid!',
+  followUs: 'Jälgi meid',
+  thanksSponsors: 'Aitäh toetajatele',
 
   // ── Bingo ─────────────────────────────────────────────────────────────────────
   howToSteps: [
@@ -77,9 +79,6 @@ export default {
   cornersToast: 'BINGO! Nurgad koos.',
   fullTitle: 'KOSMILINE!',
   fullText: 'Õnnitlused täismängu saavutamise puhul! Oled ametlikult Tudengibaari muusikabingo võitja!',
-  reset: 'Alusta nullist',
-  resetConfirm: 'Kindel? Vajuta uuesti',
-  resetDone: 'Kaart lähtestatud',
 
   // ── Outfit contest ────────────────────────────────────────────────────────────
   unavailable: 'Hääletus pole hetkel kättesaadav. Kontrolli oma ühendust.',
@@ -127,7 +126,7 @@ export default {
   rateLimited: 'Liiga palju proove. Oota hetk ja proovi uuesti.',
   voteFailed: 'Hääletamine ebaõnnestus. Proovi uuesti.',
 
-  // ── Planet chase (chaseProgress is also on the home card) ─────────────────────
+  // ── Planet chase ──────────────────────────────────────────────────────────────
   chaseProgress: (n, total) => `${n}/${total} leitud`,
   chaseDisclaimer: 'Ainult lõbu pärast — auhindu ei ole.',
   chaseSteps: [
@@ -142,9 +141,13 @@ export default {
   solvedToast: 'Lahendatud ✓',
   planetOf: (n, total) => `Planeet ${n}/${total}`,
   // LOOK OVER THIS WITH JEGOR - saan need info
-  // PLACEHOLDER: planet 1's riddle itself, then one hint per planet 2–8 (where in the venue the planet and its
-  // riddle are). Replace before the event.
-  planetHints: ['See on küsimus 1.', ...Array.from({ length: 7 }, (_, i) => `See on vihje ${i + 2}.`)],
+  // Planet 1's riddle itself, then one hint per planet 2–8 (where in the venue the planet and its
+  // riddle are). PLACEHOLDER: hints 2–8, replace before the event.
+  planetHints:
+      ['Millisel planeedil on meie Päikesesüsteemis kõige lühem aasta? Ta teeb tiiru ümber Päikese vaid 88 Maa ööpäevaga.',
+        ...Array.from({ length: 7 },
+            (_, i)=>
+                `See on vihje ${i + 2}.`)],
   planetQuestion: 'Küsimus',
   planetHint: 'Vihje',
   answerLabel: 'Sisesta vastus',

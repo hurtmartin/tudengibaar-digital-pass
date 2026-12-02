@@ -40,8 +40,6 @@ export function useBingo() {
   const [bingo, setBingo] = useState(loadBingo)
   // Wins being celebrated right now. A new win joins at once (no queue); the list clears when the toast stack goes
   const [active, setActive] = useState([])
-  // The card as it was before the last reset, while it can still be undone
-  const [beforeReset, setBeforeReset] = useState(null)
 
   useEffect(() => saveJSON('bingo', bingo), [bingo])
 
@@ -54,13 +52,10 @@ export function useBingo() {
 
   // Stable so the toast's auto-dismiss timer isn't restarted on every render
   const dismissCelebration = useCallback(() => setActive([]), [])
-  const dismissUndo = useCallback(() => setBeforeReset(null), [])
 
   // Each celebration fires once per card: the flags persist and unmarking never clears them.
   // The full card replaces every pattern win still being celebrated.
   function toggle(idx) {
-    // Marking after a reset keeps the fresh card; an undo would silently drop the new marks
-    setBeforeReset(null)
     if (marked.has(idx)) {
       setBingo({ ...bingo, marked: bingo.marked.filter((i) => i !== idx) })
       return
@@ -87,17 +82,5 @@ export function useBingo() {
     },
     celebration: active,
     dismissCelebration,
-    // Same card, clean slate
-    reset: () => {
-      setActive([])
-      setBeforeReset(bingo)
-      setBingo({ songs: bingo.songs, marked: [], celebrated: [], spent: [] })
-    },
-    canUndoReset: beforeReset !== null,
-    undoReset: () => {
-      setBingo(beforeReset)
-      setBeforeReset(null)
-    },
-    dismissUndo,
   }
 }

@@ -2,11 +2,12 @@
 const API = `${import.meta.env.BASE_URL}api`
 
 export class ApiError extends Error {
-  // status 0 = no response at all (offline, server down)
-  constructor(status, code) {
+  // status 0 = no response at all (offline, server down). retryAfterMs: set with voter_too_new
+  constructor(status, code, retryAfterMs) {
     super(code)
     this.status = status
     this.code = code
+    this.retryAfterMs = retryAfterMs
   }
 }
 
@@ -22,7 +23,7 @@ async function request(method, path, body) {
     throw new ApiError(0, 'network')
   }
   const data = res.status === 204 ? null : await res.json().catch(() => null)
-  if (!res.ok) throw new ApiError(res.status, data?.error ?? 'unknown')
+  if (!res.ok) throw new ApiError(res.status, data?.error ?? 'unknown', data?.retryAfterMs)
   return data
 }
 

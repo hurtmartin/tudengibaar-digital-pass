@@ -57,6 +57,8 @@ export function openDb(path) {
     // ON CONFLICT, not OR IGNORE: OR IGNORE would also swallow the CHECK on an unknown event
     endEvent: db.prepare('INSERT INTO ended_events (event, ended_at) VALUES (?, ?) ON CONFLICT (event) DO NOTHING'),
     reopenEvent: db.prepare('DELETE FROM ended_events WHERE event = ?'),
+    addVoter: db.prepare('INSERT INTO voters (id, issued_at) VALUES (?, ?)'),
+    getVoterIssuedAt: db.prepare('SELECT issued_at FROM voters WHERE id = ?').pluck(),
     createSession: db.prepare('INSERT INTO sessions (token, expires_at) VALUES (?, ?)'),
     deleteExpiredSessions: db.prepare('DELETE FROM sessions WHERE expires_at <= ?'),
     getSession: db.prepare('SELECT 1 FROM sessions WHERE token = ? AND expires_at > ?'),
@@ -179,6 +181,10 @@ export function openDb(path) {
     listEndedEvents: () => stmt.listEndedEvents.all(),
     endEvent: (event, now = Date.now()) => stmt.endEvent.run(event, now),
     reopenEvent: (event) => stmt.reopenEvent.run(event),
+
+    // Voter ids the server issued (see voter.js); issuedAt is null for an id it never handed out
+    addVoter: (id, now = Date.now()) => stmt.addVoter.run(id, now),
+    voterIssuedAt: (id) => stmt.getVoterIssuedAt.get(id) ?? null,
 
     createSession: (token, expiresAt) => stmt.createSession.run(token, expiresAt),
     // Expired rows are cleaned up lazily, on the next check

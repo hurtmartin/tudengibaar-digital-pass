@@ -22,8 +22,6 @@ export const TOAST_MS = 3_600 // how long a toast at the top stays (bingo wins, 
 export const PROGRESS_FILL_MS = 2_267 // the green fill sliding across "n/8 leitud"
 
 // ── Bingo ──────────────────────────────────────────────────────────────────
-export const BINGO_RESET_CONFIRM_MS = 6_000 // window for the second tap on "Alusta otsast"
-export const BINGO_UNDO_MS = 6_000 // how long the "Võta tagasi" bar stays after a reset
 export const BINGO_MARKED_NAME_MS = 2_000 // how long the full name of a just-marked song shows above the card
 export const BINGO_MIN_SQUARE_PX = 70 // the card never shrinks below this; on short screens the page scrolls instead
 export const SONG_PEEK_MS = 500 // holding a song this long shows its full name instead of marking it

@@ -61,8 +61,10 @@ export default function HomePage() {
         to={EVENTS.bingo.path}
         icon={<MusicIcon />}
         name={t.bingoEvent}
-        detail={cardFull ? t.doneCardFull : bingoOver ? t.doneOver : detailFor('bingo')}
-        done={cardFull || bingoOver}
+        // A full card is the guest's part done, but the event isn't: "Kaart täis" in the open look (like the contest's
+        // "Hääl lisatud"). Once an admin ends bingo: green ✓ Läbi, full card or not
+        detail={bingoOver ? t.doneOver : cardFull ? t.doneCardFull : detailFor('bingo')}
+        done={bingoOver}
         chip={chipFor('bingo')}
       />
       {/* No page of its own: shows the slot, the ⓘ explains check-in and rules */}

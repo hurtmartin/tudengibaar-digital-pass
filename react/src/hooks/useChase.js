@@ -28,7 +28,7 @@ export function useChase() {
   // Locked or solved planets are rejected before the answer is even checked
   async function submit(i, answer) {
     if (statusOf(i) !== 'next') return false
-    if (!(await checkCode(answer, PLANETS[i].hash))) return false
+    if (!(await checkCode(answer, PLANETS[i].hashes))) return false
     const next = solvePlanet(chase, i, TOTAL)
     setChase(next)
     setJustSolved(i)

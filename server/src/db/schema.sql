@@ -36,6 +36,14 @@ CREATE TABLE IF NOT EXISTS ended_events (
   ended_at INTEGER NOT NULL
 ) STRICT;
 
+-- Voter ids this server handed out, and when. A cookie id that isn't here (made up, or from a wiped DB) gets
+-- replaced, and a vote only counts from an id at least VOTER_MIN_AGE_MS old: a script can't just send a fresh
+-- random id with every vote.
+CREATE TABLE IF NOT EXISTS voters (
+  id        TEXT    PRIMARY KEY,                             -- uuid, also the voter_id cookie
+  issued_at INTEGER NOT NULL
+) STRICT;
+
 CREATE TABLE IF NOT EXISTS sessions (
   token      TEXT    PRIMARY KEY,                            -- 32 random bytes, base64url
   expires_at INTEGER NOT NULL

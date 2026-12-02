@@ -17,11 +17,11 @@ The home page (`/`) links to all three, each with an icon (placeholders in `reac
 | Running: the event before it ended and its start time passed (bingo: just its start time) | **Nüüd** chip, until an admin ends it |
 | Ended by an admin | dark green, ✓ Läbi |
 
-The contest follows the voting instead: **Varsti** once Longeropong is ended, **Nüüd** while voting is open (a guest who voted sees *Hääl lisatud*), **Tulemused tulekul** + Varsti once it's locked, and **Tulemused on väljas** + Nüüd for 15 minutes after publishing (a republish restarts it). Only after that does it turn dark green. A full bingo card shows ✓ Kaart täis right away. Home asks the server every 30 s; without an answer the cards show only their times. The chase button's *n/8 leitud* fills green from left to right like a progress bar as planets are found, and turns dark green once all are found. A faint line sets the chase apart from the timed events.
+The contest follows the voting instead: **Varsti** once Longeropong is ended, **Nüüd** while voting is open (a guest who voted sees *Hääl lisatud*), **Tulemused tulekul** + Varsti once it's locked, and **Tulemused on väljas** + Nüüd for 15 minutes after publishing (a republish restarts it). Only after that does it turn dark green. A full bingo card shows *Kaart täis* right away, in the open look (Nüüd chip and all, like *Hääl lisatud*); once an admin ends bingo it turns dark green, ✓ Läbi, like any ended event. Home asks the server every 30 s; without an answer the cards show only their times. The chase button's *n/8 leitud* fills green from left to right like a progress bar as planets are found, and turns dark green once all are found. A faint line sets the chase apart from the timed events.
 
 Between bingo and the contest, a smaller **Longeropong** card (not a link) works the same way and has an ⓘ with team check-in (placeholder text) and the rules, both in `i18n/et.js` / `en.js`.
 
-A **DJ mini player** sits on the left edge, near the bottom, on every page: who is playing and until when, or the live event and the next DJ between sets, or a "party over" note after the last set. Tapping ♪ or swiping it left tucks it into the left edge, leaving a small ♪ tab there that brings it back (remembered per phone); tapping the DJ's name opens their name and social links. Before the party day it shows a grey "party hasn't started yet". The lineup is static in `react/src/data/djs.js` (real set times, placeholder names). Bingo shows in the player while its home card says Nüüd; the first set after bingo (DJ 1) starts only once an admin ended bingo, and not before its own time. Later sets follow the clock. The player asks the server (`/api/events`) when a page opens and every 60 s; without an answer everything follows the clock.
+A **DJ mini player** sits on the left edge, near the bottom, on every page: who is playing and until when, or the live event and the next DJ between sets, or a "party over" note after the last set. Tapping ♪ or swiping it left tucks it into the left edge, leaving a small ♪ tab there that brings it back (remembered per phone); tapping the DJ's name opens their name and social links. After the last set, *Kuidas lahkuda* opens the leaving instructions, then *Jälgi meid* (ITÜK and INSÜK: Instagram and Linktree) and a thank-you to the sponsors. Before the party day it shows a grey "party hasn't started yet". The lineup is static in `react/src/data/djs.js` (real set times, placeholder names). Bingo shows in the player while its home card says Nüüd; the first set after bingo (DJ 1) starts only once an admin ended bingo, and not before its own time. Later sets follow the clock. The player asks the server (`/api/events`) when a page opens and every 60 s; without an answer everything follows the clock.
 
 Estonian is the default language; English is one tap away (ET/EN in the corner).
 
@@ -32,8 +32,8 @@ react/    Frontend: React 19, Vite, Tailwind CSS 4, react-router 7
 server/   Backend for the outfit contest: Node 22+, Hono, SQLite (better-sqlite3)
 ```
 
-- **Bingo and the planet chase run entirely on the phone.** Progress is saved in the browser (`localStorage`), so they work even if the Wi-Fi drops. Planet answers are stored only as SHA-256 hashes, so they can't be read from the page source.
-- **The outfit contest needs the server**, because votes have to be counted in one place. Each phone gets an anonymous `voter_id` cookie; one vote per phone, and it can be changed until voting is locked.
+- **Bingo and the planet chase run entirely on the phone.** Progress is saved in the browser (`localStorage`), so they work even if the Wi-Fi drops. Planet answers are stored only as SHA-256 hashes, so they can't be read straight from the page source (a short answer can still be found by hashing guesses; fine for a game without prizes).
+- **The outfit contest needs the server**, because votes have to be counted in one place. Each phone gets an anonymous `voter_id` cookie; one vote per phone, and it can be changed until voting is locked. Only ids the server issued count, and only once they are 5 s old (`VOTER_MIN_AGE_MS`), so a script can't vote with a made-up or brand-new id each time; a phone voting within 5 s of its first visit waits and retries by itself.
 - **Which events have ended also comes from the server** (ended by hand on the admin page). Without it, home and the DJ player fall back to the times.
 
 ## Requirements
@@ -108,7 +108,22 @@ Set these in `server/.env` for local development, or as environment variables on
 3. In `server/`, run `npm install --omit=dev`, set the environment variables above (`NODE_ENV=production`, `ADMIN_PASSWORD_SHA256`, `DB_PATH`), and start with `npm start`.
 4. Serve it over **HTTPS**. In production the admin login cookie only works over HTTPS.
 
-Detailed hosting steps (cPanel / Passenger, backups) are still to be written.
+**Hosting: Hostinger.** Run the server as a Node.js app there with the variables above. The server takes each guest's IP from the **last** `X-Forwarded-For` entry, which is what Hostinger's proxy adds; it's only used for the rate limits and the *Kahtlased hääled* check. If Cloudflare is ever put in front of Hostinger, every guest would show Cloudflare's address instead, so the burst check would lump everyone together.
+
+**Before going live:**
+- `events.js` and `djs.js`: put back the real start times (the test times are in place).
+- `organisers.md`: replace `<lehe aadress>` with the real address.
+- `NODE_ENV=production`, `DB_PATH` outside the public folder, HTTPS only.
+
+Detailed hosting steps (backups) are still to be written.
+
+## Security in short
+
+- **Admin:** one random 16-character password (`npm run admin-password`), stored on the server only as a hash; 5 login tries per minute per IP. A login is a random session token in an httpOnly, `SameSite=Strict` cookie (HTTPS-only in production), valid 12 h; logging out ends it on the server too. Every admin API route checks it.
+- **Votes:** one per voter id. Only ids the server issued count, and only once they are 5 s old, so a script can't just send a new id with every vote. A script can still collect ids and wait, so **check *Kahtlased hääled* before publishing.**
+- **Database:** every query is a prepared statement; the tables check numbers, lengths and states themselves.
+- **Bingo prizes rely on the staff.** The card lives only on the phone: a guest who clears the browser's data gets a new card and can win again. Staff should remember who already got a prize.
+- **Planet answers** can be guessed from their hashes (see above); there is no prize to win there.
 
 ## Admin page (`/admin`)
 
@@ -169,7 +184,7 @@ Below it are three tabs. The page starts on **Osalejad** while there are no cont
 
 **Music bingo.** Each phone draws its own card: 16 songs at random from the pool, kept for that browser. Tap a song to mark it (the square fills green, the name stays readable); tap again to undo. Long names show shortened on the square: holding a square for half a second shows the full title and artist in a popup (without marking it), and the line above the card names each song in full for 2 s after it's marked. The card fills the screen but never shrinks below 70 px squares; on a short screen the page is taller than the screen, and on opening it glides down to the card (like the chase; a touch stops it). A diagonal or all four corners shows a bingo toast (rows and columns don't count). Every win plays the moment it happens, even while earlier ones still run: the saucer flies in from off the screen along the diagonal, and toasts stack, all clearing together a few seconds after the last win (or at once on a tap: each toast has a small ×). A full card shows a full-screen celebration instead.
 
-While a win isn't claimed yet, a banner above the card says where to go (*BINGO ✓ DJ lava, 1. korrus*). Staff at the DJ stage confirm the prize by **holding the banner for 3 s** (it reads *Auhind kätte saadud?* meanwhile); the win is then spent and the banner fades out. Unmarking a square doesn't spend a win: re-completing the line brings the banner back. *Kuidas mängida?* tells guests that prizes are limited to the first 2–3 per bingo type. A square that is the last one missing for a new bingo gets a pulsing dashed outline. *Alusta otsast* clears the card (two taps within 6 s), and *Võta tagasi* in the bar that appears brings it back for 6 s (both times are in `constants.js`). The home button counts as done after a full card, or once an admin ends bingo.
+While a win isn't claimed yet, a banner above the card says where to go (*BINGO ✓ DJ lava, 1. korrus*). Staff at the DJ stage confirm the prize by **holding the banner for 3 s** (it reads *Auhind kätte saadud?* meanwhile); the win is then spent and the banner fades out. Unmarking a square doesn't spend a win: re-completing the line brings the banner back. *Kuidas mängida?* tells guests that prizes are limited to the first 2–3 per bingo type. A square that is the last one missing for a new bingo gets a pulsing dashed outline. Guests can't clear their card: the songs never change, so there is nothing to start over. The home button says *Kaart täis* after a full card, and counts as done (dark green, ✓ Läbi) once an admin ends bingo.
 
 **Outfit contest.** Type a number or pick a contestant from the list (10 per page, the list filters as you type), then tap **Kinnita** in the bar at the bottom. After voting, *Muuda häält* lets you pick someone else; your old vote stays until you confirm the new one. While the contest is closed or locked, the page says so and shows your vote. Once locked, a placeholder podium and list of question marks wait under the vote. An ⓘ next to *Hääletamine on suletud* explains the prizes: while locked, that the votes are being counted and the top 3 get a prize; once published, that the referee calls the winners out one by one. When the admins publish, the three green pillars (2nd, 1st, 3rd) fill from the bottom up, with each winner's number above the pillar and the votes on it (a place nobody holds, e.g. 3rd after a tie for 2nd, stays an empty outline); a **Sinu hääl** tag marks your pick if it placed. Under it, everyone with votes is listed by place in a small scroll box (fades and arrows show there's more); your pick is full green, and the box scrolls to it each time the page opens. Hovering or tapping a number on the podium or in the list shows the contestant's description.
 
@@ -187,7 +202,7 @@ While a win isn't claimed yet, a banner above the card says where to go (*BINGO 
 | Planet positions, images and answer hashes. Each planet must sit lower than the one before it, or the winding route loops back. | `react/src/data/planets.js` |
 | All texts, Estonian and English (incl. `planetHints`: planet 1's riddle, then the hints for planets 2–8) | `react/src/i18n/et.js` and `en.js` (a test checks both have the same keys) |
 | Look-and-feel knobs: starfield, toast and undo times, confirm windows, progress fill, route wobble, chase glide, contest page size, how long fresh results keep the Nüüd chip. CSS animation lengths are in `react/src/index.css` (`@theme`); `ROUTE_DRAW_MS` must match `--animate-draw` there. | `react/src/constants.js` |
-| Footer logos | `react/src/components/Footer.jsx` |
+| Footer logos, and the organisers' social links in the DJ player's *Kuidas lahkuda* sheet | `react/src/data/organisers.js` |
 | Home button icons (placeholders until custom button art) | `react/src/components/home/icons.jsx` |
 
 **Planet answers.** Store only the hash. In `react/`:
@@ -196,7 +211,7 @@ While a win isn't claimed yet, a banner above the card says where to go (*BINGO 
 npm run hash -- "the answer"
 ```
 
-Paste the printed `hash` into that planet's entry in `planets.js`. The hash is made from the forgiving form of the answer (see `react/src/lib/normalize.js`), so make it with this script, never by hand. **Before the event:** every planet currently accepts the test answer `win`, uses a placeholder image and a placeholder riddle or hint ("See on küsimus 1.", "See on vihje 2."). Replace all three.
+Paste the printed `hash` into that planet's list in `ANSWER_HASHES` (`planets.js`). Each planet takes a list, so an answer can be accepted in both languages (English first, then Estonian; one hash where both are spelled the same, e.g. Jupiter). The hash is made from the forgiving form of the answer (see `react/src/lib/normalize.js`), so make it with this script, never by hand. **Before the event:** the real answers are in, and planet 1's riddle is in both languages, but every planet still uses the placeholder image and planets 2–8 show placeholder hints ("See on vihje 2."). Replace those.
 
 ## Project layout
 

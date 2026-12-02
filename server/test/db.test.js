@@ -10,7 +10,7 @@ afterEach(() => db.close())
 describe('openDb', () => {
   it('creates every table', () => {
     const tables = db.raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").pluck().all()
-    expect(tables).toEqual(['contenders', 'ended_events', 'sessions', 'settings', 'tiebreak', 'votes'])
+    expect(tables).toEqual(['contenders', 'ended_events', 'sessions', 'settings', 'tiebreak', 'voters', 'votes'])
   })
 
   it('turns foreign keys on: a vote for an unknown contender is rejected', () => {

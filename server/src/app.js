@@ -17,7 +17,7 @@ const DB_ERROR_STATUS = {
 }
 
 // Built from config instead of env so tests can create it with an in-memory DB and no port
-export function createApp(db, { adminPasswordSha256, staticDir, basePath = '/', isProd = false }) {
+export function createApp(db, { adminPasswordSha256, staticDir, basePath = '/', isProd = false, voterMinAgeMs }) {
   // '/' → '', '/tudengibaar/' → '/tudengibaar'; every route below hangs off it
   const base = basePath.replace(/\/+$/, '')
   const app = new Hono()
@@ -27,7 +27,7 @@ export function createApp(db, { adminPasswordSha256, staticDir, basePath = '/', 
   // What the guest pages need to follow the night (DJ player): which events are ended, and the contest state.
   // Read-only and tiny, so no rate limit; phones ask on page load and every 60 s
   api.get('/events', (c) => c.json({ endedEvents: db.listEndedEvents(), contestState: db.getContestState() }))
-  api.route('/contest', contestRoutes(db, { isProd, cookiePath: `${base}/api/contest` }))
+  api.route('/contest', contestRoutes(db, { isProd, cookiePath: `${base}/api/contest`, voterMinAgeMs }))
   api.route('/admin', adminRoutes(db, { adminPasswordSha256, isProd, cookiePath: `${base}/api/admin` }))
   app.route(`${base}/api`, api)
   app.all(`${base}/api/*`, (c) => c.json({ error: 'not_found' }, 404))

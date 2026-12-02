@@ -1,37 +1,30 @@
-// `time` is the start as a display label; `startsAt` is the same moment (Estonian winter time, +02:00).
-// Events end by hand on the admin page, not by the clock (see eventStatus).
-// `floor` is where in the building the event is; home and the contest page show it.
-// Longeropong and the contest run past midnight (the contest's slot is on 5 Dec). The chase runs all night: no times.
 export const EVENTS = {
   bingo: {
     path: '/bingo',
     floor: 1,
     time: '22:15',
-    startsAt: new Date('2026-12-01T16:24:00+02:00'),
+    startsAt: new Date('2026-12-03T18:06:00+02:00'),
     // startsAt: new Date('2026-12-04T22:15:00+02:00'),
   },
   // Not a page: its home card only shows the slot, with an info box
   longeropong: {
     floor: 3,
     time: '23:00',
-    startsAt: new Date('2026-12-01T16:26:00+02:00'),
+    startsAt: new Date('2026-12-03T18:10:00+02:00'),
     // startsAt: new Date('2026-12-04T23:00:00+02:00'),
   },
   contest: {
     path: '/contest',
     floor: 3,
     time: '01:00',
-    startsAt: new Date('2026-12-01T16:28:00+02:00'),
+    startsAt: new Date('2026-12-03T18:15:00+02:00'),
     // startsAt: new Date('2026-12-05T01:00:00+02:00'),
   },
   chase: { path: '/chase' },
 }
 
-// The events in the night's order; each one waits for the one before it to end
 const ORDER = ['bingo', 'longeropong', 'contest']
 
-// Whether an event has ended, from the server's answer: bingo and Longeropong by an admin's "Lõpeta",
-// the contest once voting is locked (or published)
 function hasEnded(key, server) {
   if (key === 'contest') return server.contestState === 'locked' || server.contestState === 'published'
   return server.endedEvents.includes(key)
