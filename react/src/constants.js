@@ -38,11 +38,11 @@ export const ROUTE_WOBBLE = 1.67 // how hand-drawn the route looks: 0 = neat and
 export const PAGE_GLIDE = { delayMs: 267, baseMs: 600, msPerPx: 0.5, maxMs: 2400 }
 
 // ── Outfit contest ─────────────────────────────────────────────────────────
-export const CONTEST_PAGE_SIZE = 10 // contestants per page in the vote list
-export const VOTE_SPARK_COLORS = ['#f5f5f5', '#ffd27a'] // stars forming the UFO after a vote (white and amber)
 export const RESULTS_NEW_MS = 15 * 60_000 // home's contest card shows "Nüüd" this long after results are (re)published
+export const WINNER_NAME_MAX = 30 // a podium name's length; the server (validate.js, schema.sql) has the same limit
+export const WINNER_DESCRIPTION_MAX = 50 // the outfit's description on the pillar; same on the server
 
 // ── Admin ──────────────────────────────────────────────────────────────────
-export const ADMIN_CONFIRM_MS = 4_000 // window for the second tap on "Lukusta hääletus" and burst deletes
-export const ADMIN_UNDO_MS = 6_000 // how long "Võta tagasi" stays after deleting a contestant
+export const ADMIN_CONFIRM_MS = 4_000 // window for the second tap on "Lõpeta", "Avalikusta" and "Peida"
+export const ADMIN_UNDO_MS = 6_000 // how long "Võta tagasi" stays after resetting this device
 export const ADMIN_STALE_MS = 15_000 // no good refresh for this long → the status bar warns (3 missed polls)

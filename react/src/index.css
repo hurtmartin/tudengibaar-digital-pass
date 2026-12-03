@@ -39,9 +39,7 @@
   --animate-draw: draw 1.2s ease-out both;
   --animate-route-pulse: route-pulse 1.6s ease-in-out infinite;
   --animate-live-breathe: live-breathe 2.6s ease-in-out infinite; /* the home card of the event running now */
-  --animate-vote-pop: vote-pop 520ms var(--ease-out-soft) both;
   --animate-drain: drain linear forwards; /* duration set inline (ADMIN_CONFIRM_MS) */
-  --animate-spark: spark 1400ms cubic-bezier(0.2, 0.7, 0.4, 1) both;
   --animate-pillar-fill: pillar-fill 1350ms var(--ease-out-soft) both; /* podium green rising */
 
   @keyframes shake {
@@ -108,20 +106,6 @@
     0% { stroke-dashoffset: 1; opacity: 1; }
     60% { stroke-dashoffset: 0; opacity: 1; }
     100% { stroke-dashoffset: 0; opacity: 0; }
-  }
-  /* Vote accepted: the card pops in while stars fly out of its centre into a UFO outline */
-  @keyframes vote-pop {
-    0% { transform: scale(0.85); opacity: 0; }
-    60% { transform: scale(1.05); opacity: 1; }
-    100% { transform: scale(1); }
-  }
-  @keyframes spark {
-    0% { transform: translate(-50%, -50%) rotate(0) scale(0.4); opacity: 0; }
-    15% { opacity: 1; }
-    /* Arrive, then hold the UFO outline for a moment so the shape reads before fading */
-    55% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1); opacity: 1; }
-    80% { opacity: 1; }
-    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1); opacity: 0; }
   }
   @keyframes corner-burst {
     0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }

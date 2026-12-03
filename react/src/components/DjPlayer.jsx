@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { DJS, PARTY_DAY_STARTS } from '../data/djs.js'
 import { EVENTS } from '../data/events.js'
-import { ORGANISERS, SPONSORS } from '../data/organisers.js'
+import { ORGANISERS } from '../data/organisers.js'
+import { SponsorLogos } from './Footer.jsx'
 import { useBackToClose } from '../hooks/useBackToClose.js'
 import { useExit } from '../hooks/useExit.js'
 import { useNow } from '../hooks/useNow.js'
@@ -10,6 +11,7 @@ import { usePolling } from '../hooks/usePolling.js'
 import { getEvents } from '../lib/api.js'
 import { clockTime, nowPlaying } from '../lib/nowPlaying.js'
 import { loadJSON, saveJSON } from '../lib/storage.js'
+import SmallJoin from './SmallJoin.jsx'
 
 // Mini player floating bottom-left on every page: who is playing and until when.
 // Layering: above the page, footer and bottom bars (undo z-30, contest confirm z-20); under every sheet, popup and
@@ -143,7 +145,7 @@ export default function DjPlayer({ t }) {
             <div className="flex w-max max-w-[min(16rem,calc(100vw-6rem))] flex-col px-3" aria-live="polite">
               {playing.kind === 'dj' || playing.kind === 'next' ? (
                 <button type="button" onClick={() => setInfoDj(dj)} className={`${nameClass} text-ink`}>
-                  {title}
+                  <SmallJoin text={title} />
                 </button>
               ) : eventLink ? (
                 <Link to={eventLink} className={`${nameClass} ${idle ? 'text-muted' : 'text-ink'}`}>
@@ -222,10 +224,23 @@ function MusicNote({ className }) {
 
 // One DJ's name and social links
 function DjSheet({ dj, t, onClose }) {
+  const links = dj.artists ? (
+    <ul className="mt-5 grid grid-cols-2 gap-4 border-t border-white/10 pt-4">
+      {dj.artists.map((artist) => (
+        <li key={artist.name} className="flex flex-col gap-3">
+          <h3 className="text-xs font-extrabold tracking-widest text-muted uppercase">{artist.name}</h3>
+          <SocialLinks name={artist.name} socials={artist.socials} />
+        </li>
+      ))}
+    </ul>
+  ) : (
+    dj.socials && <SocialLinks name={dj.name} socials={dj.socials} className="mt-5 border-t border-white/10 pt-4" />
+  )
   return (
-    <Sheet label={dj.name} closeLabel={t.close} onClose={onClose}>
-      <h2 className="text-2xl font-extrabold text-ink">{dj.name}</h2>
-      <SocialLinks name={dj.name} socials={dj.socials} className="mt-4" />
+    <Sheet label={dj.name} closeLabel={t.close} onClose={onClose} below={links}>
+      <h2 className="text-2xl font-extrabold text-ink">
+        <SmallJoin text={dj.name} />
+      </h2>
     </Sheet>
   )
 }
@@ -252,10 +267,8 @@ function LeaveExtras({ t }) {
         <h3 id="leave-sponsors" className="text-center text-xs font-extrabold tracking-widest text-muted uppercase">
           {t.thanksSponsors}
         </h3>
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-          {SPONSORS.map((logo) => (
-            <img key={logo.alt} {...logo} className="h-5 w-auto opacity-80" />
-          ))}
+        <div className="mt-3">
+          <SponsorLogos />
         </div>
       </section>
     </div>

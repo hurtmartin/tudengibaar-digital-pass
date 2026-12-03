@@ -1,20 +1,20 @@
 import { useState } from 'react'
 import { EVENTS } from '../../data/events.js'
 import { setEventEnded } from '../../lib/api.js'
-import ContestStateButtons, { DANGER, SECONDARY } from './ContestStateButtons.jsx'
 import { StateBadge } from './StatusBar.jsx'
-import TwoTapButton from './TwoTapButton.jsx'
+import TwoTapButton, { DANGER, SECONDARY } from './TwoTapButton.jsx'
+import WinnersEditor from './WinnersEditor.jsx'
 
-// Sündmused tab: the night's events in order. Bingo and Longeropong end by hand (phones then move on to the next
-// event); the contest ends when voting is locked, so its row has the voting buttons.
-export default function EventsPanel({ t, endedEvents, contestState, unresolved, act }) {
+// The admin page's events, in the night's order. Bingo and Longeropong end by hand (phones then move on to the next
+// event); the contest's row takes the jury's top 3 and publishes them.
+export default function EventsPanel({ t, endedEvents, contestState, winners, act }) {
   return (
     <section aria-label={t.tabEvents} className="flex flex-col gap-3">
       {['bingo', 'longeropong'].map((key) => (
         <EventRow key={key} t={t} eventKey={key} ended={endedEvents.includes(key)} act={act} />
       ))}
       <Row t={t} eventKey="contest" status={<StateBadge t={t} state={contestState} />}>
-        <ContestStateButtons t={t} state={contestState} unresolved={unresolved} act={act} />
+        <WinnersEditor t={t} winners={winners} state={contestState} act={act} />
       </Row>
     </section>
   )

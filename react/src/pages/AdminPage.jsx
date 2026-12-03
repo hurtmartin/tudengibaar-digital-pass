@@ -1,15 +1,9 @@
-import { useCallback, useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router'
-import AdminTabs from '../components/admin/AdminTabs.jsx'
-import ContenderEditor from '../components/admin/ContenderEditor.jsx'
-import ContenderList from '../components/admin/ContenderList.jsx'
 import DeviceReset from '../components/admin/DeviceReset.jsx'
 import EventsPanel from '../components/admin/EventsPanel.jsx'
 import LoginForm from '../components/admin/LoginForm.jsx'
-import ResultsTable from '../components/admin/ResultsTable.jsx'
 import StatusBar from '../components/admin/StatusBar.jsx'
-import SuspiciousVotes from '../components/admin/SuspiciousVotes.jsx'
-import TieBreak from '../components/admin/TieBreak.jsx'
 import { usePolling } from '../hooks/usePolling.js'
 import { adminLogout, adminSession, getResults } from '../lib/api.js'
 
@@ -54,15 +48,12 @@ export default function AdminPage() {
 }
 
 // Only mounted while logged in, so polling stops at logout.
-// Sticky status bar on top, then three tabs: Sündmused (ending events, the voting buttons), Hääletus (live results,
-// suspicious votes) and Osalejad (setup).
-// Both tab panels stay mounted (the hidden one just isn't shown), so typed text and an undo bar survive a switch.
+// The events (ending bingo and Longeropong, the contest's top 3), then this device's reset. A warning pins to the
+// top only while refreshes are failing.
 function Dashboard({ t, onLoggedOut }) {
   const [data, setData] = useState(null)
   const [updated, setUpdated] = useState(null) // time of the last good refresh
   const [error, setError] = useState(null) // code of the last failed refresh, cleared by a good one
-  const [tab, setTab] = useState(null) // null = not picked yet
-  const idPrefix = useId()
 
   const refresh = useCallback(async () => {
     try {
@@ -92,15 +83,6 @@ function Dashboard({ t, onLoggedOut }) {
     [refresh, onLoggedOut],
   )
 
-  // Before the party there's nothing to watch yet, so start on Osalejad until contestants exist
-  const activeTab = tab ?? (data?.rows.length === 0 ? 'contenders' : 'voting')
-  const panel = (id) => ({
-    id: `${idPrefix}-${id}-panel`,
-    role: 'tabpanel',
-    'aria-labelledby': `${idPrefix}-${id}`,
-    hidden: activeTab !== id,
-  })
-
   if (!data) {
     return error ? (
       <LoadError t={t} code={error} onRetry={refresh} />
@@ -111,41 +93,11 @@ function Dashboard({ t, onLoggedOut }) {
 
   return (
     <div className="flex flex-col gap-4 pb-4">
-      <StatusBar
-        t={t}
-        state={data.state}
-        totalVotes={data.totalVotes}
-        updated={updated}
-        pollError={error}
-        onRetry={refresh}
-      />
+      <StatusBar t={t} updated={updated} pollError={error} onRetry={refresh} />
 
-      <AdminTabs
-        t={t}
-        tab={activeTab}
-        onChange={setTab}
-        idPrefix={idPrefix}
-        burstCount={data.bursts.length}
-        contenderCount={data.rows.length}
-      />
+      <EventsPanel t={t} endedEvents={data.endedEvents} contestState={data.state} winners={data.winners} act={act} />
 
-      <div {...panel('events')}>
-        <EventsPanel t={t} endedEvents={data.endedEvents} contestState={data.state} unresolved={data.unresolved} act={act} />
-      </div>
-      <div {...panel('voting')} className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-        {/* Ties only matter once votes are final; while voting is open they come and go */}
-        {['locked', 'published'].includes(data.state) && data.ties.length > 0 && (
-          <TieBreak t={t} ties={data.ties} tiebreak={data.tiebreak} rows={data.rows} act={act} />
-        )}
-        <ResultsTable t={t} rows={data.rows} totalVotes={data.totalVotes} />
-        <SuspiciousVotes t={t} bursts={data.bursts} rows={data.rows} act={act} />
-      </div>
-      <div {...panel('contenders')} className="grid gap-4 lg:grid-cols-2 lg:items-start">
-        <ContenderList t={t} rows={data.rows} act={act} />
-        <ContenderEditor t={t} act={act} />
-      </div>
-
-      {/* Not part of the contest: this browser's own guest progress, so it sits apart from the tabs */}
+      {/* Not part of the events: this browser's own guest progress, so it sits apart */}
       <DeviceReset t={t} />
 
       <button

@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { EVENTS, eventStatus } from '../src/data/events.js'
+import { EVENTS, contestPhase, eventStatus } from '../src/data/events.js'
 
 describe('eventStatus', () => {
   const before = (key) => EVENTS[key].startsAt.getTime() - 1
   const after = (key) => EVENTS[key].startsAt.getTime()
-  const server = (endedEvents = [], contestState = 'closed') => ({ endedEvents, contestState })
+  const server = (endedEvents = []) => ({ endedEvents })
 
   it('shows only the times without an answer from the server', () => {
-    for (const key of ['bingo', 'longeropong', 'contest']) expect(eventStatus(key, after(key), null)).toBe('scheduled')
+    for (const key of ['bingo', 'longeropong']) expect(eventStatus(key, after(key), null)).toBe('scheduled')
   })
 
   it('bingo: no chip before its start, live from it until ended', () => {
@@ -22,14 +22,20 @@ describe('eventStatus', () => {
     expect(eventStatus('longeropong', after('longeropong'), server(['bingo']))).toBe('live')
     expect(eventStatus('longeropong', after('longeropong'), server(['bingo', 'longeropong']))).toBe('ended')
   })
+})
 
-  it('the contest shows only its time while Longeropong runs, is soon until voting opens, live while open, ended once locked', () => {
-    const t = after('contest')
-    expect(eventStatus('contest', t, server(['bingo']))).toBe('scheduled')
-    expect(eventStatus('contest', before('contest'), server(['bingo', 'longeropong']))).toBe('soon')
-    expect(eventStatus('contest', t, server(['bingo', 'longeropong']))).toBe('soon')
-    expect(eventStatus('contest', t, server(['bingo', 'longeropong'], 'open'))).toBe('live')
-    expect(eventStatus('contest', t, server(['bingo', 'longeropong'], 'locked'))).toBe('ended')
-    expect(eventStatus('contest', t, server(['bingo', 'longeropong'], 'published'))).toBe('ended')
+describe('contestPhase', () => {
+  const closes = EVENTS.contest.formClosesAt.getTime()
+
+  it('is register until the form closes, then judging, whatever the server says short of published', () => {
+    for (const state of [null, 'closed', 'open', 'locked']) {
+      expect(contestPhase(closes - 1, state)).toBe('register')
+      expect(contestPhase(closes, state)).toBe('judging')
+    }
+  })
+
+  it('is published once an admin publishes, even before the form closes', () => {
+    expect(contestPhase(closes - 1, 'published')).toBe('published')
+    expect(contestPhase(closes, 'published')).toBe('published')
   })
 })
