@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router'
 import BingoGrid from '../components/bingo/BingoGrid.jsx'
 import { FullCelebration, Toast } from '../components/Celebration.jsx'
-import { BINGO_CLAIM_HOLD_MS, BINGO_MARKED_NAME_MS, BINGO_RESET_CONFIRM_MS, BINGO_UNDO_MS } from '../constants.js'
+import { BINGO_CLAIM_HOLD_MS, BINGO_MARKED_NAME_MS } from '../constants.js'
 import HowTo from '../components/bingo/HowTo.jsx'
-import UndoBar from '../components/UndoBar.jsx'
 import HoldButton from '../components/bingo/HoldButton.jsx'
 import { useBingo } from '../hooks/useBingo.js'
 import { glideIntoViewOnOpen } from '../lib/glide.js'
@@ -17,8 +16,7 @@ function toastsFor(t, celebration) {
 
 export default function BingoPage() {
   const { t } = useOutletContext()
-  const { cells, marked, toggle, winCells, near, claimable, claim, celebration, dismissCelebration, reset, canUndoReset, undoReset, dismissUndo } =
-    useBingo()
+  const { cells, marked, toggle, winCells, near, claimable, claim, celebration, dismissCelebration } = useBingo()
   const toasts = toastsFor(t, celebration)
 
   // On a screen too short for the card at its minimum size, glide down to it on open (like the chase)
@@ -45,11 +43,11 @@ export default function BingoPage() {
 
       {/* The card fills what's left of the screen above the footer, but never shrinks below squares of
           BINGO_MIN_SQUARE_PX (70px → card 19.625rem: 4 squares + 3 gaps of 6px + 8px padding each side).
-          min-h keeps room for that card plus the reset row; on a short screen the page then scrolls. */}
-      <section className="mt-3 flex min-h-[23.125rem] flex-1 items-center justify-center [container-type:size]">
-        {/* Square card sized to whichever is smaller: the width, or the height minus the reset row (2.75rem + gap),
-            but at least the minimum card (or the full width, on a phone too narrow for it) */}
-        <div ref={cardRef} className="flex w-[max(min(19.625rem,100cqw),min(100cqw,calc(100cqh-3.5rem)))] flex-col gap-3">
+          min-h keeps room for that card; on a short screen the page then scrolls. */}
+      <section className="mt-3 flex min-h-[19.625rem] flex-1 items-center justify-center [container-type:size]">
+        {/* Square card sized to whichever is smaller: the width or the height, but at least the minimum card
+            (or the full width, on a phone too narrow for it) */}
+        <div ref={cardRef} className="w-[max(min(19.625rem,100cqw),min(100cqw,100cqh))]">
           <BingoGrid
             cells={cells}
             marked={marked}
@@ -58,7 +56,6 @@ export default function BingoPage() {
             celebration={celebration}
             onToggle={handleToggle}
           />
-          <ResetButton t={t} onReset={reset} />
         </div>
       </section>
 
@@ -66,7 +63,6 @@ export default function BingoPage() {
       {celebration.includes('full') && (
         <FullCelebration title={t.fullTitle} text={t.fullText} closeLabel={t.fullClose} onClose={dismissCelebration} />
       )}
-      {canUndoReset && <UndoBar message={t.resetDone} undoLabel={t.undo} onUndo={undoReset} onDone={dismissUndo} ms={BINGO_UNDO_MS} />}
     </>
   )
 }
@@ -117,35 +113,5 @@ function StatusLine({ t, claimable, onClaim, started, justMarked }) {
         !started && <span className="text-[0.8125rem] font-medium text-muted">{t.bingoStartHint}</span>
       )}
     </div>
-  )
-}
-
-function ResetButton({ t, onReset }) {
-  const [armed, setArmed] = useState(false)
-
-  // A second tap soon after confirms the reset
-  useEffect(() => {
-    if (!armed) return
-    const timer = setTimeout(() => setArmed(false), BINGO_RESET_CONFIRM_MS)
-    return () => clearTimeout(timer)
-  }, [armed])
-
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        if (armed) {
-          setArmed(false)
-          onReset()
-        } else {
-          setArmed(true)
-        }
-      }}
-      className={`mx-auto min-h-11 rounded-full px-3 text-xs font-semibold underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-neon ${
-        armed ? 'text-danger' : 'text-muted'
-      }`}
-    >
-      {armed ? t.resetConfirm : t.reset}
-    </button>
   )
 }

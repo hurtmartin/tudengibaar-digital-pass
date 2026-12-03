@@ -9,7 +9,7 @@ export default {
 
   // ── Layout: header, footer, page titles, 404 ──────────────────────────────────
   edition: 'Stock Market Bar X Space',
-  title: 'Student Bar',
+  title: 'Tudengibaar',
   passTitle: 'One way trip',
   langLabel: 'Language',
   backHome: 'Back to home',
@@ -24,8 +24,9 @@ export default {
   floor: (n) => `${n}${['st', 'nd', 'rd'][n - 1] ?? 'th'} floor`,
   liveSoon: 'Soon',
   doneCardFull: 'Card full',
-  doneVoted: 'Voted',
   doneOver: 'Over',
+  contestRegisterCard: 'Sign up now',
+  contestDone: 'Over · results are out',
   resultsComing: 'Results coming soon',
   resultsOut: 'Results are out',
   bingoEvent: 'Music bingo',
@@ -59,6 +60,8 @@ export default {
   partyOverTitle: 'The party is over!',
   partyOverLeave: 'How to leave',
   partyOverText: "Please leave through the front door, and make sure you don't leave anything behind. Thanks for coming!",
+  followUs: 'Follow us',
+  thanksSponsors: 'Thanks to our sponsors',
 
   // ── Bingo ─────────────────────────────────────────────────────────────────────
   howToSteps: [
@@ -75,56 +78,29 @@ export default {
   diagToast: 'BINGO! Diagonal complete.',
   cornersToast: 'BINGO! Corners down.',
   fullTitle: 'COSMIC!',
-  fullText: 'Congratulations on completing the full game! You are officially a Student Bar music bingo winner!',
-  reset: 'Start over',
-  resetConfirm: 'Sure? Tap again',
-  resetDone: 'Card cleared',
+  fullText: 'Congratulations on completing the full game! You are officially a Tudengibaar music bingo winner!',
 
   // ── Outfit contest ────────────────────────────────────────────────────────────
-  unavailable: 'Voting is unavailable right now. Check your connection.',
-  votingOpensAt: (time) => `Voting opens at ${time}`,
-  votingClosed: 'Voting is closed',
-  enterNumber: "Enter the contestant's number",
-  noSuchContestant: 'No such contestant',
-  contestants: 'Contestants',
-  prevPage: 'Previous page',
-  nextPage: 'Next page',
-  selectedPlaceholder: 'selected contestant',
-  confirm: 'Confirm',
-  youVoted: 'You voted',
-  changeVote: 'Change vote',
-  cancelChange: 'Cancel, keep my vote',
-  contestInfoLabel: 'What is this page?',
+  contestRegisterTitle: 'Join the outfit contest!',
+  contestRegisterText: (time) => `Sign up your outfit through the form. Registration closes at ${time}.`,
+  contestRegister: 'Sign up',
+  contestInfoLabel: 'How to take part?',
   contestSteps: [
-    'The contest is held on the 3rd floor.',
-    'Vote for your favourite in the contest.',
-    "Enter the contestant's number or pick them from the list.",
-    'Tap “Confirm”.',
-    'Everyone gets one vote.',
+    'Sign up your outfit in the form by 00:40.',
+    'The jury picks the winners.',
+    'Results are announced at 01:00 on the 3rd floor.',
+    'The top 3 get a prize.',
   ],
+  contestJudgingTitle: 'Registration is closed',
+  contestJudgingText: (time, floor) => `The jury is picking the winners. Results are revealed at ${time} · ${floor}.`,
+  contestWinners: 'Winners',
   prizeInfoLabel: 'Where to get the prize?',
-  // The prize ⓘ next to "Voting is closed": while the votes are counted, and once the results are out
-  prizeStepsLocked: [
-    'The votes are being counted.',
-    'Once the results are out, the top 3 contestants get a prize.',
-    'The referee calls out the winners one by one.',
+  prizeSteps:[
+    'The top 3 get a prize.',
+    'Winners are called out one by one.'
   ],
-  prizeStepsPublished: [
-    'The top 3 contestants get a prize.',
-    'The referee calls out the winners one by one.',
-  ],
-  whatsNext: "What's next?",
-  whatsNextSteps: [
-    'Your vote is in.',
-    'You can change it until voting closes.',
-    'Then the votes are counted and the winner is revealed.',
-  ],
-  didNotVote: "Seems like you didn't vote for anybody...",
   podium: 'Podium',
-  yourVoteTag: 'Your vote',
   resultsPending: 'Results have not been published yet.',
-  rateLimited: 'Too many tries. Wait a moment and try again.',
-  voteFailed: 'Voting failed. Try again.',
 
   // ── Planet chase (chaseProgress is also on the home card) ─────────────────────
   chaseProgress: (n, total) => `${n}/${total} found`,
@@ -141,9 +117,13 @@ export default {
   solvedToast: 'Completed ✓',
   planetOf: (n, total) => `Planet ${n}/${total}`,
   // LOOK OVER THIS WITH JEGOR
-  // PLACEHOLDER: planet 1's riddle itself, then one hint per planet 2–8 (where in the venue the planet and its
-  // riddle are). Replace before the event.
-  planetHints: ['This is question 1.', ...Array.from({ length: 7 }, (_, i) => `This is hint ${i + 2}.`)],
+  // Planet 1's riddle itself, then one hint per planet 2–8 (where in the venue the planet and its
+  // riddle are). PLACEHOLDER: hints 2–8, replace before the event.
+  planetHints: [
+      'Which planet has the shortest year in our Solar System, completing one orbit around the Sun in just 88 Earth days?',
+        ...Array.from({ length: 7 },
+            (_, i) =>
+                `This is hint ${i + 2}.`)],
   planetQuestion: 'Question',
   planetHint: 'Hint',
   answerLabel: 'Enter the answer',
@@ -160,23 +140,16 @@ export default {
   // ── Admin: shared ─────────────────────────────────────────────────────────────
   saving: 'Saving…',
   adminErrors: {
-    invalid_number: 'number must be in range of 1–99',
-    invalid_description: 'description must be 1–67 characters',
-    invalid_line: 'missing comma (number, description)',
-    duplicate_number: 'this number already exists',
-    has_votes: 'contestant has votes',
-    not_found: 'contestant not found',
     invalid_transition: 'state changed meanwhile, try again',
-    votes_not_final: 'voting is not locked',
-    not_tied: 'the tie changed meanwhile, try again',
-    invalid_order: 'invalid order',
+    invalid_winner: 'name must be 1–30 characters, description up to 50',
+    invalid_place: 'invalid place',
+    winners_missing: 'not all 3 places are filled',
+    results_published: 'hide the results first',
     rate_limited: 'too many tries, wait a moment',
     network: 'no connection',
   },
   adminErrorFallback: 'something went wrong',
   tabEvents: 'Events',
-  tabVoting: 'Voting',
-  tabContenders: 'Contestants',
 
   // ── Admin: login ──────────────────────────────────────────────────────────────
   adminPassword: 'Password',
@@ -190,74 +163,24 @@ export default {
   endEvent: 'End',
   eventEnded: 'Ended',
   eventNotEnded: 'Not ended',
-
-  // ── Admin: voting status bar ──────────────────────────────────────────────────
-  stateLabel: { closed: 'Closed', open: 'Open', locked: 'Locked', published: 'Published' },
-  openVoting: 'Open voting',
   reopenVoting: 'Re-open',
-  lockVoting: 'Lock voting',
   lockConfirm: 'Sure? Tap again',
-  publishResults: 'Publish results',
-  publishTieConfirm: 'Top 3 tie unresolved! Tap again',
-  unpublishResults: 'Hide results',
-  totalVotes: (n) => `${n} votes in total`,
-  updatedAt: (time) => `Updated ${time}`,
   staleFor: (s) => `Not updated for ${s} s`,
 
-  // ── Admin: results ────────────────────────────────────────────────────────────
-  results: 'Results',
-  rank: 'Rank',
-  numberShort: 'No.',
-  contender: 'Contestant',
-  votes: 'Votes',
-  share: 'Share',
-  leader: 'Leading',
-  tie: 'Tie',
-
-  // ── Admin: tie-break ──────────────────────────────────────────────────────────
-  tiebreakTitle: 'Ties on the podium',
-  tiebreakHint: 'Tap the contestants in finishing order, best first (e.g. the rock-paper-scissors winner). Untapped ones share the next place.',
-  tiebreakGroup: (place) => `Tie for place ${place}`,
-  tiebreakPick: (n) => `#${n}, pick as next`,
-  tiebreakClear: 'Start over',
-
-  // ── Admin: contestants ────────────────────────────────────────────────────────
-  noContenders: 'No contestants have been added yet.',
-  contenderCount: (n) => (n === 1 ? '1 contestant' : `${n} contestants`),
-  voteCount: (n) => (n === 1 ? '1 vote' : `${n} votes`),
-  deleteContender: (n) => `Delete #${n}`,
-  contenderDeleted: (n) => `#${n} deleted`,
-  deleteWithVotesConfirm: (votes) => `Delete with ${votes === 1 ? '1 vote' : `${votes} votes`}? Tap again`,
-  editContender: (n) => `Edit #${n}`,
-  save: 'Save',
-  cancel: 'Cancel',
-  addContender: 'Add contestant',
-  number: 'Number',
+  // ── Admin: contest (the jury's top 3) ─────────────────────────────────────────
+  stateLabel: { closed: 'Not published', published: 'Published' },
+  winnerPlace: (place) => `${place}${['st', 'nd', 'rd'][place - 1]} place – name`,
   description: 'Description',
-  add: 'Add',
-  bulkAdd: 'Add many at once',
-  bulkHint: 'One contestant per line: number, description',
-  bulkAdded: (n) => `Added: ${n}`,
-  lineError: (line, message) => `"${line}": ${message}`,
-  contenderAdded: (n, d) => `Added #${n} – ${d}`,
-
-  // ── Admin: suspicious votes ───────────────────────────────────────────────────
-  suspiciousTitle: 'Suspicious votes',
-  suspiciousHint: 'Appears when one contestant get a suspicious amount of votes from one network in a span of a short time. The "itcollege" Wi-Fi shares one network, so judge for yourself: if others got votes at the same time, then they\'re probably real votes.',
-  suspiciousNone: 'No suspicious votes.',
-  suspiciousCount: (n) => `${n} suspicious`,
-  burstVotes: (n) => `${n} votes`,
-  burstDetail: (time, at, ip, others) => `within ${time} from ${at} · network ${ip} · ${others} to others meanwhile`,
-  burstDelete: (n) => `Delete these ${n} votes`,
-  burstDeleteConfirm: "Sure? This can't be undone",
+  save: 'Save',
+  deleteWinner: (place) => `Delete ${place}${['st', 'nd', 'rd'][place - 1]} place`,
+  winnersIncomplete: 'Fill in all 3 places',
+  publishResults: 'Publish results',
+  unpublishResults: 'Hide results',
 
   // ── Admin: this device ────────────────────────────────────────────────────────
   deviceTitle: 'This device',
-  deviceHint: "Resets bingo, the planet chase and the confirmed vote in this browser only; the language stays. To help a guest, log in to /admin on their phone, then log out.",
-  deviceSummary: (marked, solved, total, vote) => `Bingo: ${marked} marked · Planet chase: ${solved}/${total} · Vote: ${vote ? `#${vote}` : 'none'}`,
+  deviceHint: "Resets bingo and the planet chase in this browser only; the language stays. To help a guest, log in to /admin on their phone, then log out.",
+  deviceSummary: (marked, solved, total) => `Bingo: ${marked} marked · Planet chase: ${solved}/${total}`,
   deviceReset: 'Reset progress',
   deviceResetDone: 'Progress reset',
-  deviceVoteKept: 'The vote was kept',
-  deviceVoteNotRestored: "Couldn't restore the vote",
-  deviceVoteNotOpen: "voting isn't open",
 }

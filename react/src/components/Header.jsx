@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import LangToggle from './LangToggle.jsx'
+import SmallJoin from './SmallJoin.jsx'
 
 export default function Header({ t, lang, onLangChange, title, isHome }) {
   const heading = title ?? t.passTitle
@@ -9,7 +10,9 @@ export default function Header({ t, lang, onLangChange, title, isHome }) {
     <header className={`flex flex-col gap-3 ${isHome ? 'flex-auto justify-between' : ''}`}>
       <div className="flex items-center justify-between">
         {isHome ? (
-          <p className="text-sm font-extrabold tracking-wide text-ink">{t.edition}</p>
+          <p className="text-sm font-extrabold tracking-wide text-ink">
+            <SmallJoin text={t.edition} />
+          </p>
         ) : (
           <Link
             to="/"

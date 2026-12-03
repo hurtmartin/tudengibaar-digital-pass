@@ -6,8 +6,8 @@ export async function sha256Hex(text) {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-export async function checkCode(input, expectedHash) {
+export async function checkCode(input, expectedHashes) {
   const normalized = normalizeCode(input)
   if (!normalized) return false
-  return (await sha256Hex(normalized)) === expectedHash
+  return expectedHashes.includes(await sha256Hex(normalized))
 }

@@ -30,7 +30,7 @@ export default function Layout() {
         <main className={`flex min-h-0 flex-col ${isHome ? 'flex-auto' : 'flex-1'}`}>
           <Outlet context={{ t, lang }} />
         </main>
-        <Footer t={t} />
+        <Footer />
       </div>
       <DjPlayer t={t} />
     </>

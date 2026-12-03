@@ -1,17 +1,16 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { Hono } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
-import { findBursts } from '../../rules/bursts.js'
 import { clientIp } from '../clientIp.js'
-import { canTransition, isContestState } from '../../rules/contestState.js'
+import { CONTEST_STATE, canTransition, isContestState } from '../../rules/contestState.js'
 import { isEndableEvent } from '../../rules/events.js'
-import { DbError } from '../../db/db.js'
 import { requireAdmin, SESSION_COOKIE } from '../middleware/requireAdmin.js'
 import { createRateLimiter } from '../rateLimit.js'
-import { hasUnresolvedTie, rank, tieGroups } from '../../rules/rank.js'
-import { parseBulk, parseDescription, parseNumber } from '../validate.js'
+import { MAX_WINNER_DESCRIPTION, MAX_WINNER_NAME, parseText } from '../validate.js'
 
 const SESSION_MS = 12 * 60 * 60 * 1000
+
+const parsePlace = (s) => (['1', '2', '3'].includes(s) ? Number(s) : null)
 
 export function adminRoutes(db, { adminPasswordSha256, isProd, cookiePath }) {
   const app = new Hono()
@@ -51,95 +50,27 @@ export function adminRoutes(db, { adminPasswordSha256, isProd, cookiePath }) {
   // --- Everything registered below this line requires a valid session ---
   app.use('*', requireAdmin(db))
 
-  // Rows in final order (tie-breaks applied) with their place; zero-vote contestants last, with place null.
-  // `ties` are the groups that need a tie-break, `tiebreak` what has been tapped so far.
-  app.get('/results', (c) => {
-    const results = db.results()
-    const tiebreak = db.listTiebreak()
-    const ranked = rank(results, tiebreak)
-    return c.json({
-      state: db.getContestState(),
-      totalVotes: results.reduce((sum, r) => sum + r.votes, 0),
-      rows: [...ranked, ...results.filter((r) => r.votes === 0).map((r) => ({ ...r, place: null }))],
-      ties: tieGroups(results),
-      tiebreak,
-      unresolved: hasUnresolvedTie(ranked),
-      bursts: findBursts(db.voteLog()),
-      endedEvents: db.listEndedEvents(),
-    })
+  // Everything the admin page shows: the contest state, which events are ended, the saved top 3
+  app.get('/results', (c) =>
+    c.json({ state: db.getContestState(), endedEvents: db.listEndedEvents(), winners: db.listWinners() }),
+  )
+
+  app.put('/winners/:place', async (c) => {
+    const place = parsePlace(c.req.param('place'))
+    if (place === null) return c.json({ error: 'invalid_place' }, 400)
+    const body = await c.req.json().catch(() => null)
+    const name = parseText(body?.name, 1, MAX_WINNER_NAME)
+    const description = parseText(body?.description ?? '', 0, MAX_WINNER_DESCRIPTION)
+    if (name === null || description === null) return c.json({ error: 'invalid_winner' }, 400)
+    db.setWinner(place, name, description)
+    return c.json({ place, name, description })
   })
 
-  // Order for one tie group, best first ({ order: [9, 4] }); may be partial. Only while votes are final.
-  app.put('/tiebreak', async (c) => {
-    const body = await c.req.json().catch(() => null)
-    const order = Array.isArray(body?.order) ? body.order.map(parseNumber) : []
-    if (order.length === 0 || order.includes(null) || new Set(order).size !== order.length) {
-      return c.json({ error: 'invalid_order' }, 400)
-    }
-    db.setTiebreak(order) // not locked/published → 409, not one current tie group → 400 via app.onError
+  app.delete('/winners/:place', (c) => {
+    const place = parsePlace(c.req.param('place'))
+    if (place === null) return c.json({ error: 'invalid_place' }, 400)
+    db.deleteWinner(place)
     return c.body(null, 204)
-  })
-
-  app.delete('/tiebreak', (c) => {
-    db.clearTiebreak() // not locked/published → 409 via app.onError
-    return c.body(null, 204)
-  })
-
-  // Deletes exactly the votes of one reported burst: same IP and contestant, inside its time range
-  app.post('/bursts/delete', async (c) => {
-    const body = await c.req.json().catch(() => null)
-    const number = parseNumber(body?.number)
-    const { ip, from, to } = body ?? {}
-    const validRange = Number.isSafeInteger(from) && Number.isSafeInteger(to) && from <= to
-    if (typeof ip !== 'string' || ip === '' || number === null || !validRange) return c.json({ error: 'invalid_burst' }, 400)
-    return c.json({ deleted: db.deleteBurst(ip, number, from, to) })
-  })
-
-  app.post('/contenders', async (c) => {
-    const body = await c.req.json().catch(() => null)
-    const number = parseNumber(body?.number)
-    if (number === null) return c.json({ error: 'invalid_number' }, 400)
-    const description = parseDescription(body?.description)
-    if (description === null) return c.json({ error: 'invalid_description' }, 400)
-    db.addContender(number, description) // duplicate → 409 via app.onError
-    return c.json({ number, description }, 201)
-  })
-
-  // Valid lines are inserted even when others fail; every failure is reported with its line number
-  app.post('/contenders/bulk', async (c) => {
-    const body = await c.req.json().catch(() => null)
-    const { ok, errors } = parseBulk(body?.text)
-    let added = 0
-    for (const { line, number, description } of ok) {
-      try {
-        db.addContender(number, description)
-        added += 1
-      } catch (err) {
-        if (!(err instanceof DbError)) throw err
-        errors.push({ line, error: err.code })
-      }
-    }
-    errors.sort((a, b) => a.line - b.line)
-    return c.json({ added, errors })
-  })
-
-  // ?withVotes=1 also deletes the contestant's votes (the admin confirmed it); without it, votes → 409
-  app.delete('/contenders/:number', (c) => {
-    const number = parseNumber(c.req.param('number'))
-    if (number === null) return c.json({ error: 'invalid_number' }, 400)
-    db.deleteContender(number, { withVotes: c.req.query('withVotes') === '1' }) // missing → 404, has votes → 409 via app.onError
-    return c.body(null, 204)
-  })
-
-  // Only the description can change: votes point at the number, so they stay with the contestant
-  app.patch('/contenders/:number', async (c) => {
-    const number = parseNumber(c.req.param('number'))
-    if (number === null) return c.json({ error: 'invalid_number' }, 400)
-    const body = await c.req.json().catch(() => null)
-    const description = parseDescription(body?.description)
-    if (description === null) return c.json({ error: 'invalid_description' }, 400)
-    db.updateContender(number, description) // missing → 404 via app.onError
-    return c.json({ number, description })
   })
 
   // Ends an event ({ ended: true }) or reopens it ({ ended: false }); repeating either is harmless
@@ -158,6 +89,7 @@ export function adminRoutes(db, { adminPasswordSha256, isProd, cookiePath }) {
     const to = body?.state
     if (!isContestState(to)) return c.json({ error: 'invalid_state' }, 400)
     const from = db.getContestState()
+    if (to === CONTEST_STATE.PUBLISHED && db.listWinners().length < 3) return c.json({ error: 'winners_missing' }, 409)
     // Compare-and-set, so two admins pressing at once can't skip a state
     if (!canTransition(from, to) || !db.setContestState(from, to)) return c.json({ error: 'invalid_transition' }, 409)
     return c.json({ state: to })

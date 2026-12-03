@@ -32,12 +32,12 @@ function measureBelow(root, belowId) {
 
 // An ⓘ button that opens a short explanation panel below it (bingo's and the chase's how-to use it too, with
 // `label` and `chevron`). `label` shows text next to the icon; without it the button is icon-only and `ariaLabel`
-// names it. `onGreen`: dark icon for use on the filled green vote card.
+// names it.
 // The panel spans the nearest `relative` ancestor, just below it, so give that one the full width. `belowId`
 // puts the panel's top edge under that element instead (e.g. a long panel starting under the page title).
 // While open, the rest of the page dims and blurs so only the panel stands out. It closes with its ✕, Escape,
 // the phone's Back, or a tap on the dimmed page (which only closes it, it never presses what's underneath).
-export default function InfoTip({ label, ariaLabel, closeLabel, children, className = '', onGreen = false, chevron = false, belowId }) {
+export default function InfoTip({ label, ariaLabel, closeLabel, children, className = '', chevron = false, belowId }) {
   // Where the panel goes (viewport px) while open; null = closed
   const [place, setPlace] = useState(null)
   const open = place !== null
@@ -81,13 +81,7 @@ export default function InfoTip({ label, ariaLabel, closeLabel, children, classN
         aria-label={label ? undefined : ariaLabel}
         onClick={() => (open ? closePanel() : setPlace(measureBelow(rootRef.current, belowId)))}
         className={`flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-neon ${
-          onGreen
-            ? 'text-space/70 hover:text-space'
-            : open
-              ? 'text-neon'
-              : label
-                ? 'text-ink/90 hover:text-neon'
-                : 'text-muted hover:text-neon'
+          open ? 'text-neon' : label ? 'text-ink/90 hover:text-neon' : 'text-muted hover:text-neon'
         } ${label ? 'px-3' : ''}`}
       >
         <svg viewBox="0 0 24 24" className={label ? 'size-4' : 'size-5'} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">

@@ -25,8 +25,9 @@ export default {
   floor: (n) => `${n}. korrus`,
   liveSoon: 'Varsti',
   doneCardFull: 'Kaart täis',
-  doneVoted: 'Hääl lisatud',
   doneOver: 'Läbi',
+  contestRegisterCard: 'Registreeri nüüd',
+  contestDone: 'Läbi · tulemused väljas',
   resultsComing: 'Tulemused tulekul',
   resultsOut: 'Tulemused on väljas',
   bingoEvent: 'Muusikabingo',
@@ -60,6 +61,8 @@ export default {
   partyOverTitle: 'Pidu on läbi!',
   partyOverLeave: 'Kuidas lahkuda',
   partyOverText: 'Palun lahku peaukse kaudu ja vaata, et midagi maha ei jääks. Aitäh, et tulid!',
+  followUs: 'Jälgi meid',
+  thanksSponsors: 'Aitäh toetajatele',
 
   // ── Bingo ─────────────────────────────────────────────────────────────────────
   howToSteps: [
@@ -77,57 +80,30 @@ export default {
   cornersToast: 'BINGO! Nurgad koos.',
   fullTitle: 'KOSMILINE!',
   fullText: 'Õnnitlused täismängu saavutamise puhul! Oled ametlikult Tudengibaari muusikabingo võitja!',
-  reset: 'Alusta nullist',
-  resetConfirm: 'Kindel? Vajuta uuesti',
-  resetDone: 'Kaart lähtestatud',
 
   // ── Outfit contest ────────────────────────────────────────────────────────────
-  unavailable: 'Hääletus pole hetkel kättesaadav. Kontrolli oma ühendust.',
-  votingOpensAt: (time) => `Hääletus avaneb kell ${time}`,
-  votingClosed: 'Hääletamine on suletud',
-  enterNumber: 'Sisesta osaleja number',
-  noSuchContestant: 'Sellist osalejat pole',
-  contestants: 'Osalejad',
-  prevPage: 'Eelmine leht',
-  nextPage: 'Järgmine leht',
-  selectedPlaceholder: 'valitud osaleja',
-  confirm: 'Kinnita',
-  youVoted: 'Sinu hääl',
-  changeVote: 'Muuda häält',
-  cancelChange: 'Tühista, jäta hääl alles',
-  contestInfoLabel: 'Mis see leht on?',
+  contestRegisterTitle: 'Osale kostüümivõistlusel!',
+  contestRegisterText: (time) => `Registreeri oma kostüüm vormi kaudu. Registreerimine sulgub kell ${time}.`,
+  contestRegister: 'Registreeri',
+  contestInfoLabel: 'Kuidas osaleda?',
   contestSteps: [
-    'Võistlus toimub 3. korrusel.',
-    'Hääleta oma lemmiku poolt võistlusel.',
-    'Sisesta osaleja number või vali ta nimekirjast.',
-    'Vajuta „Kinnita”.',
-    'Igal inimesel on üks hääl.',
+    'Registreeri oma kostüüm vormi kaudu kuni 00:40.',
+    'Võitjad valib välja žürii.',
+    'Tulemused kuulutatakse välja kell 01:00 3. korrusel.',
+    'Top 3 saavad auhinna.',
   ],
+  contestJudgingTitle: 'Registreerimine on suletud',
+  contestJudgingText: (time, floor) => `Žürii valib võitjaid. Tulemused avaldatakse kell ${time} · ${floor}.`,
+  contestWinners: 'Võitjad',
   prizeInfoLabel: 'Kust auhinda saada?',
-  // The prize ⓘ next to "Hääletamine on suletud": while the votes are counted, and once the results are out
-  prizeStepsLocked: [
-    'Hääled loetakse kokku.',
-    'Kui tulemused avaldatakse, saavad top 3 osalejat auhinna.',
-    'Võitjad kutsub välja kohtunik ükshaaval.',
+  prizeSteps: [
+    'Top 3 saavad auhinna.',
+    'Võitjad kutsutakse välja ükshaaval.'
   ],
-  prizeStepsPublished: [
-    'Top 3 osalejat saavad auhinna.',
-    'Võitjad kutsub välja kohtunik ükshaaval.',
-  ],
-  whatsNext: 'Mis edasi?',
-  whatsNextSteps: [
-    'Sinu hääl on kirjas.',
-    'Saad seda muuta, kuni hääletus suletakse.',
-    'Seejärel loetakse hääled kokku ja võitja selgub.',
-  ],
-  didNotVote: 'Tundub, et sa ei hääletanud kellegi poolt...',
   podium: 'Poodium',
-  yourVoteTag: 'Sinu hääl',
   resultsPending: 'Tulemusi pole veel avalikustatud.',
-  rateLimited: 'Liiga palju proove. Oota hetk ja proovi uuesti.',
-  voteFailed: 'Hääletamine ebaõnnestus. Proovi uuesti.',
 
-  // ── Planet chase (chaseProgress is also on the home card) ─────────────────────
+  // ── Planet chase ──────────────────────────────────────────────────────────────
   chaseProgress: (n, total) => `${n}/${total} leitud`,
   chaseDisclaimer: 'Ainult lõbu pärast — auhindu ei ole.',
   chaseSteps: [
@@ -142,9 +118,13 @@ export default {
   solvedToast: 'Lahendatud ✓',
   planetOf: (n, total) => `Planeet ${n}/${total}`,
   // LOOK OVER THIS WITH JEGOR - saan need info
-  // PLACEHOLDER: planet 1's riddle itself, then one hint per planet 2–8 (where in the venue the planet and its
-  // riddle are). Replace before the event.
-  planetHints: ['See on küsimus 1.', ...Array.from({ length: 7 }, (_, i) => `See on vihje ${i + 2}.`)],
+  // Planet 1's riddle itself, then one hint per planet 2–8 (where in the venue the planet and its
+  // riddle are). PLACEHOLDER: hints 2–8, replace before the event.
+  planetHints:
+      ['Millisel planeedil on meie Päikesesüsteemis kõige lühem aasta? Ta teeb tiiru ümber Päikese vaid 88 Maa ööpäevaga.',
+        ...Array.from({ length: 7 },
+            (_, i)=>
+                `See on vihje ${i + 2}.`)],
   planetQuestion: 'Küsimus',
   planetHint: 'Vihje',
   answerLabel: 'Sisesta vastus',
@@ -160,23 +140,16 @@ export default {
   // ── Admin: shared ─────────────────────────────────────────────────────────────
   saving: 'Salvestan…',
   adminErrors: {
-    invalid_number: 'number peab olema vahemikus 1–99',
-    invalid_description: 'kirjeldus peab olema 1–67 märki',
-    invalid_line: 'puudub koma (number, kirjeldus)',
-    duplicate_number: 'see number on juba olemas',
-    has_votes: 'osalejal on hääli',
-    not_found: 'osalejat ei leitud',
     invalid_transition: 'olek muutus vahepeal, proovi uuesti',
-    votes_not_final: 'hääletus pole lukus',
-    not_tied: 'viik muutus vahepeal, proovi uuesti',
-    invalid_order: 'vigane järjestus',
+    invalid_winner: 'nimi peab olema 1–30 märki, kirjeldus kuni 50',
+    invalid_place: 'vigane koht',
+    winners_missing: 'kõik 3 kohta pole täidetud',
+    results_published: 'peida enne tulemused',
     rate_limited: 'liiga palju katseid, oota hetk',
     network: 'ühendus puudub',
   },
   adminErrorFallback: 'midagi läks valesti',
   tabEvents: 'Sündmused',
-  tabVoting: 'Hääletamine',
-  tabContenders: 'Osalejad',
 
   // ── Admin: login ──────────────────────────────────────────────────────────────
   adminPassword: 'Parool',
@@ -190,74 +163,24 @@ export default {
   endEvent: 'Lõpeta',
   eventEnded: 'Lõppenud',
   eventNotEnded: 'Pole lõppenud',
-
-  // ── Admin: voting status bar ──────────────────────────────────────────────────
-  stateLabel: { closed: 'Suletud', open: 'Avatud', locked: 'Lukus', published: 'Avalikustatud' },
-  openVoting: 'Ava hääletus',
   reopenVoting: 'Ava uuesti',
-  lockVoting: 'Lukusta hääletus',
   lockConfirm: 'Kindel? Vajuta uuesti',
-  publishResults: 'Avalikusta tulemused',
-  publishTieConfirm: 'Top 3 viik lahendamata! Vajuta uuesti',
-  unpublishResults: 'Peida tulemused',
-  totalVotes: (n) => (n === 1 ? 'Kokku 1 hääl' : `Kokku ${n} häält`),
-  updatedAt: (time) => `Uuendatud ${time}`,
   staleFor: (s) => `Pole uuendatud ${s} s`,
 
-  // ── Admin: results ────────────────────────────────────────────────────────────
-  results: 'Tulemused',
-  rank: 'Koht',
-  numberShort: 'Nr',
-  contender: 'Osaleja',
-  votes: 'Hääli',
-  share: 'Osakaal',
-  leader: 'Juhib',
-  tie: 'Viik',
-
-  // ── Admin: tie-break ──────────────────────────────────────────────────────────
-  tiebreakTitle: 'Viigid poodiumil',
-  tiebreakHint: 'Puuduta osalejaid lõpujärjestuses, parim enne (nt kivi-paber-käärid võitja). Puudutamata jäävad jagavad järgmist kohta.',
-  tiebreakGroup: (place) => `Viik ${place}. kohale`,
-  tiebreakPick: (n) => `#${n}, vali järgmiseks`,
-  tiebreakClear: 'Alusta otsast',
-
-  // ── Admin: contestants ────────────────────────────────────────────────────────
-  noContenders: 'Osalejaid pole veel lisatud.',
-  contenderCount: (n) => (n === 1 ? '1 osaleja' : `${n} osalejat`),
-  voteCount: (n) => (n === 1 ? '1 hääl' : `${n} häält`),
-  deleteContender: (n) => `Kustuta #${n}`,
-  contenderDeleted: (n) => `#${n} kustutatud`,
-  deleteWithVotesConfirm: (votes) => `Kustuta koos ${votes} häälega? Vajuta uuesti`,
-  editContender: (n) => `Muuda #${n}`,
-  save: 'Salvesta',
-  cancel: 'Tühista',
-  addContender: 'Lisa osaleja',
-  number: 'Number',
+  // ── Admin: contest (the jury's top 3) ─────────────────────────────────────────
+  stateLabel: { closed: 'Avalikustamata', published: 'Avalikustatud' },
+  winnerPlace: (place) => `${place}. koht – nimi`,
   description: 'Kirjeldus',
-  add: 'Lisa',
-  bulkAdd: 'Lisa mitu korraga',
-  bulkHint: 'Üks osaleja reale: number, kirjeldus',
-  bulkAdded: (n) => `Lisatud: ${n}`,
-  lineError: (line, message) => `„${line}”: ${message}`,
-  contenderAdded: (n, d) => `Lisatud #${n} – ${d}`,
-
-  // ── Admin: suspicious votes ───────────────────────────────────────────────────
-  suspiciousTitle: 'Kahtlased hääled',
-  suspiciousHint: 'Ilmub siis, kui üks osaleja saab kahtlaselt palju hääli ühest võrgust lühikese aja vältel. "itcollege" Wi-Fi jagab ühte võrku, nii et ole ettevaatlik: kui samal ajal läks hääli ka teistele osalejatele, siis on need tõenäoliselt päris hääled.',
-  suspiciousNone: 'Kahtlasi hääli pole.',
-  suspiciousCount: (n) => (n === 1 ? '1 kahtlane' : `${n} kahtlast`),
-  burstVotes: (n) => `${n} häält`,
-  burstDetail: (time, at, ip, others) => `${time} jooksul alates ${at} · võrk ${ip} · samal ajal teistele ${others}`,
-  burstDelete: (n) => `Kustuta need ${n} häält`,
-  burstDeleteConfirm: 'Kindel? Seda ei saa tagasi võtta',
+  save: 'Salvesta',
+  deleteWinner: (place) => `Kustuta ${place}. koht`,
+  winnersIncomplete: 'Täida kõik 3 kohta',
+  publishResults: 'Avalikusta tulemused',
+  unpublishResults: 'Peida tulemused',
 
   // ── Admin: this device ────────────────────────────────────────────────────────
   deviceTitle: 'See seade',
-  deviceHint: 'Nullib bingo, planeedijahi ja lisatud hääle ainult selles brauseris; keel jääb alles. Külalise aitamiseks logi /admin-i sisse tema telefonis ja pärast välja.',
-  deviceSummary: (marked, solved, total, vote) => `Bingo: ${marked} märgitud · Planeedijaht: ${solved}/${total} · Hääl: ${vote ? `#${vote}` : 'puudub'}`,
+  deviceHint: 'Nullib bingo ja planeedijahi ainult selles brauseris; keel jääb alles. Külalise aitamiseks logi /admin-i sisse tema telefonis ja pärast välja.',
+  deviceSummary: (marked, solved, total) => `Bingo: ${marked} märgitud · Planeedijaht: ${solved}/${total}`,
   deviceReset: 'Nulli progress',
   deviceResetDone: 'Progress nullitud',
-  deviceVoteKept: 'Hääl jäi alles',
-  deviceVoteNotRestored: 'Häält ei saanud taastada',
-  deviceVoteNotOpen: 'hääletus pole avatud',
 }

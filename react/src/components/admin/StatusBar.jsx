@@ -1,51 +1,35 @@
 import { useEffect, useState } from 'react'
 import { ADMIN_STALE_MS } from '../../constants.js'
 
-// Pinned to the top of the admin page, so the voting state is always in view (its buttons are on the Sündmused tab).
-// Also says when the numbers were last refreshed, and warns once refreshes have been failing for a while.
-export default function StatusBar({ t, state, totalVotes, updated, pollError, onRetry }) {
+// Pinned to the top of the admin page, but only once refreshes have been failing for a while: then a tap on the
+// events may not reach the server, so it says so with the reason and a retry. Otherwise nothing shows.
+export default function StatusBar({ t, updated, pollError, onRetry }) {
   const now = useSecondClock()
-  const staleSeconds = updated ? Math.floor((now - updated.getTime()) / 1000) : 0
   const stale = updated !== null && now - updated.getTime() > ADMIN_STALE_MS
+  if (!stale) return null
+  const staleSeconds = Math.floor((now - updated.getTime()) / 1000)
 
   return (
-    <section
-      aria-label={t.tabVoting}
-      className="sticky top-2 z-30 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-white/10 bg-surface/95 p-3 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.9)] backdrop-blur-sm sm:p-4"
-    >
-      <StateBadge t={t} state={state} />
-
-      <div className="flex min-w-0 flex-1 flex-col text-sm">
-        <span className="font-extrabold text-ink tabular-nums">{t.totalVotes(totalVotes)}</span>
-        {stale ? (
-          // No live region: the seconds tick, and a screen reader would read every tick
-          <span className="flex flex-wrap items-center gap-x-2 font-semibold text-danger tabular-nums">
-            <WarningIcon />
-            {t.staleFor(staleSeconds)}
-            {pollError && ` · ${t.adminErrors[pollError] ?? t.adminErrorFallback}`}
-            <button
-              type="button"
-              onClick={onRetry}
-              className="min-h-11 cursor-pointer rounded-lg px-2 font-extrabold text-ink underline underline-offset-4 hover:text-neon focus-visible:outline-2 focus-visible:outline-neon"
-            >
-              {t.retry}
-            </button>
-          </span>
-        ) : (
-          <span className="text-muted tabular-nums">{updated && t.updatedAt(updated.toTimeString().slice(0, 8))}</span>
-        )}
-      </div>
+    // No live region: the seconds tick, and a screen reader would read every tick
+    <section className="sticky top-2 z-30 flex flex-wrap items-center gap-x-2 rounded-2xl border border-danger/60 bg-surface/95 px-3 py-1 text-sm font-semibold text-danger tabular-nums shadow-[0_12px_32px_-12px_rgba(0,0,0,0.9)] backdrop-blur-sm sm:px-4">
+      <WarningIcon />
+      {t.staleFor(staleSeconds)}
+      {pollError && ` · ${t.adminErrors[pollError] ?? t.adminErrorFallback}`}
+      <button
+        type="button"
+        onClick={onRetry}
+        className="min-h-11 cursor-pointer rounded-lg px-2 font-extrabold text-ink underline underline-offset-4 hover:text-neon focus-visible:outline-2 focus-visible:outline-neon"
+      >
+        {t.retry}
+      </button>
     </section>
   )
 }
 
-// State as icon + word, never colour alone: grey ring (closed), pulsing green dot (open), lock (locked),
-// trophy on solid green (published)
+// The contest's state as icon + word, never colour alone: grey ring (closed), trophy on solid green (published)
 export function StateBadge({ t, state }) {
   const style = {
     closed: 'border-white/30 text-muted',
-    open: 'border-neon text-neon glow-neon',
-    locked: 'border-danger text-danger',
     published: 'border-neon bg-neon text-space',
   }[state]
   return (
@@ -53,14 +37,7 @@ export function StateBadge({ t, state }) {
       aria-live="polite"
       className={`flex items-center gap-2 rounded-full border-2 px-4 py-1.5 text-lg font-black tracking-widest uppercase ${style}`}
     >
-      {state === 'open' && <span className="animate-route-pulse size-2.5 rounded-full bg-neon" aria-hidden="true" />}
       {state === 'closed' && <span className="size-2.5 rounded-full border-2 border-current" aria-hidden="true" />}
-      {state === 'locked' && (
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-          <rect x="5" y="11" width="14" height="9" rx="2" />
-          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-        </svg>
-      )}
       {state === 'published' && (
         <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />

@@ -1,12 +1,9 @@
-export const CONTEST_STATE = Object.freeze({ CLOSED: 'closed', OPEN: 'open', LOCKED: 'locked', PUBLISHED: 'published' })
+export const CONTEST_STATE = Object.freeze({ CLOSED: 'closed', PUBLISHED: 'published' })
 
-// locked → open lets an admin undo a lock pressed by mistake; published → locked hides the results again.
-// No published → open: unpublish first, so reopening always passes through locked.
+// Closed until an admin publishes the jury's top 3; hiding goes back to closed
 const TRANSITIONS = Object.freeze({
-  closed: ['open'],
-  open: ['locked'],
-  locked: ['open', 'published'],
-  published: ['locked'],
+  closed: ['published'],
+  published: ['closed'],
 })
 
 export function isContestState(value) {

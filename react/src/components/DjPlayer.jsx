@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { DJS, PARTY_DAY_STARTS } from '../data/djs.js'
 import { EVENTS } from '../data/events.js'
+import { ORGANISERS } from '../data/organisers.js'
+import { SponsorLogos } from './Footer.jsx'
 import { useBackToClose } from '../hooks/useBackToClose.js'
 import { useExit } from '../hooks/useExit.js'
 import { useNow } from '../hooks/useNow.js'
@@ -9,6 +11,7 @@ import { usePolling } from '../hooks/usePolling.js'
 import { getEvents } from '../lib/api.js'
 import { clockTime, nowPlaying } from '../lib/nowPlaying.js'
 import { loadJSON, saveJSON } from '../lib/storage.js'
+import SmallJoin from './SmallJoin.jsx'
 
 // Mini player floating bottom-left on every page: who is playing and until when.
 // Layering: above the page, footer and bottom bars (undo z-30, contest confirm z-20); under every sheet, popup and
@@ -142,7 +145,7 @@ export default function DjPlayer({ t }) {
             <div className="flex w-max max-w-[min(16rem,calc(100vw-6rem))] flex-col px-3" aria-live="polite">
               {playing.kind === 'dj' || playing.kind === 'next' ? (
                 <button type="button" onClick={() => setInfoDj(dj)} className={`${nameClass} text-ink`}>
-                  {title}
+                  <SmallJoin text={title} />
                 </button>
               ) : eventLink ? (
                 <Link to={eventLink} className={`${nameClass} ${idle ? 'text-muted' : 'text-ink'}`}>
@@ -186,8 +189,9 @@ export default function DjPlayer({ t }) {
       </div>
       {infoDj && <DjSheet dj={infoDj} t={t} onClose={closeInfo} />}
       {leaveOpen && (
-        <Sheet label={t.partyOverLeave} closeLabel={t.close} onClose={closeLeave}>
-          <p className="pt-2 text-lg leading-relaxed font-semibold text-ink">{t.partyOverText}</p>
+        <Sheet label={t.partyOverLeave} closeLabel={t.close} onClose={closeLeave} below={<LeaveExtras t={t} />}>
+          <h2 className="pt-1.5 text-2xl font-extrabold text-ink">{t.partyOverLeave}</h2>
+          <p className="mt-2 text-lg leading-relaxed font-semibold text-ink">{t.partyOverText}</p>
         </Sheet>
       )}
     </>
@@ -220,29 +224,80 @@ function MusicNote({ className }) {
 
 // One DJ's name and social links
 function DjSheet({ dj, t, onClose }) {
+  const links = dj.artists ? (
+    <ul className="mt-5 grid grid-cols-2 gap-4 border-t border-white/10 pt-4">
+      {dj.artists.map((artist) => (
+        <li key={artist.name} className="flex flex-col gap-3">
+          <h3 className="text-xs font-extrabold tracking-widest text-muted uppercase">{artist.name}</h3>
+          <SocialLinks name={artist.name} socials={artist.socials} />
+        </li>
+      ))}
+    </ul>
+  ) : (
+    dj.socials && <SocialLinks name={dj.name} socials={dj.socials} className="mt-5 border-t border-white/10 pt-4" />
+  )
   return (
-    <Sheet label={dj.name} closeLabel={t.close} onClose={onClose}>
-      <h2 className="text-2xl font-extrabold text-ink">{dj.name}</h2>
-      <div className="mt-4 flex gap-3">
-        {SOCIALS.filter(({ key }) => dj.socials?.[key]).map(({ key, label, Icon }) => (
-          <a
-            key={key}
-            href={dj.socials[key]}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${dj.name}: ${label}`}
-            className="flex size-12 items-center justify-center rounded-full border border-neon/40 text-neon transition-colors hover:bg-neon/15 focus-visible:outline-2 focus-visible:outline-neon"
-          >
-            <Icon />
-          </a>
-        ))}
-      </div>
+    <Sheet label={dj.name} closeLabel={t.close} onClose={onClose} below={links}>
+      <h2 className="text-2xl font-extrabold text-ink">
+        <SmallJoin text={dj.name} />
+      </h2>
     </Sheet>
   )
 }
 
+// Under "Kuidas lahkuda", like an extension of the footer: the organisers' links, then thanks to the sponsors.
+// Quieter than the leaving text above it: small muted headings, logos at footer size for the sponsors.
+function LeaveExtras({ t }) {
+  return (
+    <div className="mt-6 flex flex-col gap-6 border-t border-white/10 pt-5">
+      <section aria-labelledby="leave-follow">
+        <h3 id="leave-follow" className="text-center text-xs font-extrabold tracking-widest text-muted uppercase">
+          {t.followUs}
+        </h3>
+        <ul className="mt-3 grid grid-cols-2 gap-3">
+          {ORGANISERS.filter((org) => org.socials).map(({ socials, ...logo }) => (
+            <li key={logo.alt} className="flex flex-col items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <img {...logo} className="h-6 w-auto" />
+              <SocialLinks name={logo.alt} socials={socials} />
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="leave-sponsors">
+        <h3 id="leave-sponsors" className="text-center text-xs font-extrabold tracking-widest text-muted uppercase">
+          {t.thanksSponsors}
+        </h3>
+        <div className="mt-3">
+          <SponsorLogos />
+        </div>
+      </section>
+    </div>
+  )
+}
+
+// Round icon links, one per known platform in `socials` (a DJ's or an organiser's)
+function SocialLinks({ name, socials, className = '' }) {
+  return (
+    <div className={`flex gap-3 ${className}`}>
+      {SOCIALS.filter(({ key }) => socials?.[key]).map(({ key, label, Icon }) => (
+        <a
+          key={key}
+          href={socials[key]}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${name}: ${label}`}
+          className="flex size-12 items-center justify-center rounded-full border border-neon/40 text-neon transition-colors hover:bg-neon/15 focus-visible:outline-2 focus-visible:outline-neon"
+        >
+          <Icon />
+        </a>
+      ))}
+    </div>
+  )
+}
+
 // Bottom sheet from the player: a dimmed page, the panel sliding up, ✕ top right. `label` names the dialog.
-function Sheet({ label, closeLabel, onClose: onClosed, children }) {
+// `children` sit beside the ✕; `below` spans the full width under them.
+function Sheet({ label, closeLabel, onClose: onClosed, children, below }) {
   // Closing first slides the sheet down; it unmounts (onClosed) when that animation ends.
   // Every way of closing goes through `onClose`, so the phone's Back slides it away too.
   const { closing, close, onAnimationEnd } = useExit(onClosed)
@@ -300,6 +355,7 @@ function Sheet({ label, closeLabel, onClose: onClosed, children }) {
             </svg>
           </button>
         </div>
+        {below}
       </div>
     </div>
   )
@@ -352,6 +408,16 @@ const SOCIALS = [
       <SocialIcon>
         <circle cx="12" cy="12" r="10" />
         <path d="M7 9.5c3.5-1 7-.6 10 1M7.5 13c2.8-.8 5.5-.4 8 .8M8 16.2c2-.5 4-.3 5.8.6" />
+      </SocialIcon>
+    ),
+  },
+  {
+    key: 'linktree',
+    label: 'Linktree',
+    Icon: () => (
+      <SocialIcon>
+        {/* Seven arms from the centre (none straight down), then a separate stem under the gap */}
+        <path d="M12 2.5v7M4.7 9.5h14.6M6.9 4.4l10.2 10.2M17.1 4.4 6.9 14.6M12 15v6" />
       </SocialIcon>
     ),
   },

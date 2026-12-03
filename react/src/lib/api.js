@@ -28,22 +28,11 @@ async function request(method, path, body) {
 
 export const getContest = () => request('GET', '/contest')
 export const getEvents = () => request('GET', '/events')
-export const putVote = (number) => request('PUT', '/contest/vote', { number })
-export const deleteVote = () => request('DELETE', '/contest/vote')
-
 export const adminLogin = (password) => request('POST', '/admin/login', { password })
 export const adminLogout = () => request('POST', '/admin/logout')
 export const adminSession = () => request('GET', '/admin/session')
 export const getResults = () => request('GET', '/admin/results')
-export const addContender = (number, description) => request('POST', '/admin/contenders', { number, description })
-export const bulkContenders = (text) => request('POST', '/admin/contenders/bulk', { text })
-// `withVotes` also deletes the contestant's votes; without it the server refuses a contestant with votes
-export const deleteContender = (number, { withVotes = false } = {}) =>
-  request('DELETE', `/admin/contenders/${number}${withVotes ? '?withVotes=1' : ''}`)
-export const updateContender = (number, description) => request('PATCH', `/admin/contenders/${number}`, { description })
 export const setContestState = (state) => request('PUT', '/admin/contest-state', { state })
 export const setEventEnded = (event, ended) => request('PUT', `/admin/events/${event}`, { ended })
-export const deleteBurst = ({ ip, number, from, to }) => request('POST', '/admin/bursts/delete', { ip, number, from, to })
-// One tie group's order, best first (may be partial); clearing drops every group's order
-export const setTiebreak = (order) => request('PUT', '/admin/tiebreak', { order })
-export const clearTiebreak = () => request('DELETE', '/admin/tiebreak')
+export const setWinner = (place, name, description) => request('PUT', `/admin/winners/${place}`, { name, description })
+export const deleteWinner = (place) => request('DELETE', `/admin/winners/${place}`)
