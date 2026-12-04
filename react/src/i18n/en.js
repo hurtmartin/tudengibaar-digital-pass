@@ -35,7 +35,6 @@ export default {
   chaseEvent: 'Planet chase',
   longeropongInfo: 'Longeropong check-in and rules',
   longeropongRegisterTitle: 'Check-in',
-  // PLACEHOLDER: how pre-registered teams check in on the night. Replace before the event.
   longeropongRegisterSteps: [
     'Pre-registered teams: let the referee (3rd floor) know about your participation 15 min before the start.',
     'That way we know how many teams are actually playing.',
@@ -116,16 +115,19 @@ export default {
   findFirst: (n) => `Find planet ${n} first`,
   solvedToast: 'Completed ✓',
   planetOf: (n, total) => `Planet ${n}/${total}`,
-  // LOOK OVER THIS WITH JEGOR
-  // Planet 1's riddle itself, then one hint per planet 2–8 (where in the venue the planet and its
-  // riddle are). PLACEHOLDER: hints 2–8, replace before the event.
   planetHints: [
-      'Which planet has the shortest year in our Solar System, completing one orbit around the Sun in just 88 Earth days?',
-        ...Array.from({ length: 7 },
-            (_, i) =>
-                `This is hint ${i + 2}.`)],
+    'Which planet has the shortest year in our Solar System, completing one orbit around the Sun in just 88 Earth days?',
+    'Search on the 1st floor!',
+    'Search on the 1st floor!',
+    'Search on the 2nd floor!',
+    'Search on the 3rd floor!',
+    'Search on the 1st floor!',
+    'Search on the 2nd floor!',
+    'Search on the 3rd floor!',
+  ],
   planetQuestion: 'Question',
   planetHint: 'Hint',
+  showHint: 'Tap to show hint',
   answerLabel: 'Enter the answer',
   answerPlaceholder: 'answer',
   submit: 'Check',
@@ -134,7 +136,6 @@ export default {
   emptyAnswer: 'Enter an answer first.',
   checkFailed: 'Couldn’t check the answer. Try again.',
   chaseTitle: 'Planet chase complete!',
-  // LOOK OVER THIS WITH JEGOR
   chaseText: 'You found all 8 planets. You have conquered space itself!',
 
   // ── Admin: shared ─────────────────────────────────────────────────────────────

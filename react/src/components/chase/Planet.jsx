@@ -13,7 +13,7 @@ export default function Planet({ planet, index, status, unlocking, label, onClic
       id={planet.id}
       onClick={onClick}
       aria-label={label}
-      className="absolute aspect-square min-w-16 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon"
+      className="absolute aspect-square min-w-16 -translate-x-1/2 -translate-y-1/2 rounded-full outline-none"
       style={{ left: `${planet.x}%`, top: `${planet.y}%`, width: `${planet.size}%` }}
     >
       {/* Wrappers: float (always) > pop (just unlocked, after the route line draws in) */}
@@ -29,7 +29,7 @@ export default function Planet({ planet, index, status, unlocking, label, onClic
             className="relative size-full select-none"
             style={{ filter: planetFilter(planet.hue, status) }}
           />
-          {status === 'solved' && <span className="glow-neon absolute inset-[4%] rounded-full" aria-hidden="true" />}
+          {status === 'solved' && <span className="glow-neon absolute -inset-[3%] rounded-full" aria-hidden="true" />}
           {/* One badge for number + state, so there's one place to look. The number stays on every planet,
               so "find planet 3 first" can be followed. Solved = solid green with ✓, like a finished home button. */}
           <span

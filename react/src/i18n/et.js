@@ -74,7 +74,6 @@ export default {
   prizeHint: 'Said bingo? Mine DJ lava juurde (1. korrus) ja saad auhinna. Auhindu on piiratud arv: ainult paar esimest saavad auhinna.',
   bingoStartHint: 'Vajuta laulule, kui kuuled seda mängimas.',
   bingoWinBanner: 'BINGO ✓ DJ lava',
-  // Shown while staff hold the banner to confirm the prize was handed over
   bingoClaimConfirm: 'Auhind kätte saadud?',
   diagToast: 'BINGO! Diagonaal täis.',
   cornersToast: 'BINGO! Nurgad koos.',
@@ -117,16 +116,19 @@ export default {
   findFirst: (n) => `Leia enne planeet ${n}`,
   solvedToast: 'Lahendatud ✓',
   planetOf: (n, total) => `Planeet ${n}/${total}`,
-  // LOOK OVER THIS WITH JEGOR - saan need info
-  // Planet 1's riddle itself, then one hint per planet 2–8 (where in the venue the planet and its
-  // riddle are). PLACEHOLDER: hints 2–8, replace before the event.
-  planetHints:
-      ['Millisel planeedil on meie Päikesesüsteemis kõige lühem aasta? Ta teeb tiiru ümber Päikese vaid 88 Maa ööpäevaga.',
-        ...Array.from({ length: 7 },
-            (_, i)=>
-                `See on vihje ${i + 2}.`)],
+  planetHints: [
+    'Millisel planeedil on meie Päikesesüsteemis kõige lühem aasta? Ta teeb tiiru ümber Päikese vaid 88 Maa ööpäevaga.',
+    'Otsi 1. korruselt!',
+    'Otsi 1. korruselt!',
+    'Otsi 2. korruselt!',
+    'Otsi 3. korruselt',
+    'Otsi 1. korruselt!',
+    'Otsi 2. korruselt!',
+    'Otsi 3. korruselt!',
+  ],
   planetQuestion: 'Küsimus',
   planetHint: 'Vihje',
+  showHint: 'Puuduta, et vihjet näha',
   answerLabel: 'Sisesta vastus',
   answerPlaceholder: 'vastus',
   submit: 'Kontrolli',
