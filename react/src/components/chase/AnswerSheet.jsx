@@ -12,6 +12,9 @@ export default function AnswerSheet({ number, total, t, onSubmit, onClose: onClo
   const [error, setError] = useState('')
   const [checking, setChecking] = useState(false)
   const [shakeKey, setShakeKey] = useState(0)
+  // Planet 1's text is its question, never hidden; later planets' hints start blurred
+  const [hintShown, setHintShown] = useState(false)
+  const hintHidden = number !== 1 && !hintShown
   const inputRef = useRef(null)
   const titleId = useId()
   const inputId = useId()
@@ -91,7 +94,27 @@ export default function AnswerSheet({ number, total, t, onSubmit, onClose: onClo
         <p className="mt-2 text-xs font-bold tracking-wider text-neon uppercase">
           {number === 1 ? t.planetQuestion : t.planetHint}
         </p>
-        <p className="mt-1 text-base leading-relaxed text-ink/90">{t.planetHints[number - 1]}</p>
+        {/* A hint starts as blurred text with an eye after it; tapping either shows the hint for this opening */}
+        {hintHidden ? (
+          <button
+            type="button"
+            onClick={() => setHintShown(true)}
+            aria-label={t.showHint}
+            className="relative mt-1 block max-w-full rounded-lg text-left text-base leading-relaxed before:absolute before:-inset-x-1 before:-inset-y-2 focus-visible:outline-2 focus-visible:outline-neon"
+          >
+            {/* Same text, same line height as the shown hint, so the sheet keeps its size; the ::before only
+                widens the tap area, outside the layout */}
+            <span aria-hidden="true" className="text-ink/90 blur-[5px] select-none">
+              {t.planetHints[number - 1]}
+            </span>
+            <svg viewBox="0 0 24 24" className="ml-2 inline-block size-5 align-[-0.25em] text-neon" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        ) : (
+          <p className="mt-1 text-base leading-relaxed text-ink/90">{t.planetHints[number - 1]}</p>
+        )}
 
         <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-3" noValidate>
           <label htmlFor={inputId} className="text-sm font-bold text-ink">
