@@ -12,10 +12,10 @@ export const DJS = [
   {
     id: 'dj-2',
     name: 'DJ AUS',
-    startsAt: new Date('2026-12-04T00:00:00+02:00'), // TEMP preview: real start 2026-12-05T01:00:00+02:00
+    startsAt: new Date('2026-12-05T01:00:00+02:00'),
     endsAt: new Date('2026-12-05T03:00:00+02:00'),
     socials: { instagram: 'https://www.instagram.com/kasparaus/' },
   },
 ]
 
-export const PARTY_DAY_STARTS = new Date('2026-12-05T22:00:00+02:00')
+export const PARTY_DAY_STARTS = new Date('2026-12-04T22:00:00+02:00')

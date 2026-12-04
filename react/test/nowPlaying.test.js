@@ -79,7 +79,8 @@ describe('DJ lineup', () => {
     const play = (iso, server) => nowPlaying(at(iso), lineup, REAL_EVENTS, PARTY_DAY_STARTS, server)
     const running = { endedEvents: [], contestState: 'closed' }
     const over = { endedEvents: ['bingo'], contestState: 'closed' }
-    expect(play('2026-12-04T12:00:00+02:00', running)).toEqual({ kind: 'soon', eventKey: 'bingo' })
+    expect(play('2026-12-04T21:59:59+02:00', running)).toEqual({ kind: 'before' })
+    expect(play('2026-12-04T22:00:00+02:00', running)).toEqual({ kind: 'soon', eventKey: 'bingo' })
     expect(play('2026-12-04T22:14:59+02:00', running)).toEqual({ kind: 'soon', eventKey: 'bingo' })
     expect(play('2026-12-04T22:30:00+02:00', running)).toEqual({ kind: 'event', eventKey: 'bingo', nextDj: lineup[0] })
     expect(play('2026-12-04T22:55:00+02:00', over)).toEqual({ kind: 'next', nextDj: lineup[0] })

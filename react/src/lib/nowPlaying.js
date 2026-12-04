@@ -8,7 +8,7 @@ import { eventStatus } from '../data/events.js'
 // - no DJ, no event, more due → { kind: 'next', nextDj }
 // - every set is over         → { kind: 'over' }
 // `djs` are in order; `events` is the EVENTS object (entries without times are never on);
-// `dayStartsAt` is midnight starting the party day.
+// `dayStartsAt` is when the player stops saying "not started" (the doors opening).
 // `server` ({ endedEvents, contestState }, or null without an answer) follows the admins: an event is on while
 // its home card says "now" (see eventStatus), and the first set after bingo starts only once bingo is ended
 // (and not before its own start). Every other set follows the clock. Without an answer everything follows the
