@@ -56,7 +56,7 @@ export default {
   djHide: 'Peida DJ mängija',
   djUntil: (time) => `kuni ${time}`,
   djNext: (name, time) => `Järgmisena ${name} · ${time}`,
-  djStarts: (time) => `alustab ${time}`,
+  djStarts: (time) => `algab ${time}`,
   partyNotStarted: 'Pidu algab varsti!',
   partyOverTitle: 'Pidu on läbi!',
   partyOverLeave: 'Kuidas lahkuda',
