@@ -18,4 +18,4 @@ export const DJS = [
   },
 ]
 
-export const PARTY_DAY_STARTS = new Date('2026-12-05T22:00:00+02:00')
+export const PARTY_DAY_STARTS = new Date('2026-12-04T22:00:00+02:00')
